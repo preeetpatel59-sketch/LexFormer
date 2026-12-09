@@ -71,6 +71,6 @@ No trained weights or tokenizer artifact were supplied. Full training, checkpoin
 
 ## Author
 
-Preet Patel (confirm collaborator attribution before public release).
+Preet Patel 
 
 Research only; not legal advice. No license is applied pending permission review.
