@@ -1,0 +1,14 @@
+-e .
+numpy
+scipy
+scikit-learn
+matplotlib
+datasets
+huggingface-hub
+requests
+tqdm
+bert-score
+transformers
+ijson
+gensim
+jupyter

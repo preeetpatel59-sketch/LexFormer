@@ -1,0 +1,103 @@
+--- original cell 1 ---
+Writing arch_legal_transformer.py
+
+--- original cell 3 ---
+using /kaggle/input/datasets/mannpatel2315/legal-trans-final-pt-p2/legal_transformer_random_moredata_best_random_90_10.pt
+using /kaggle/input/datasets/mannpatel2315/legal-trans-tokenizer-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json
+
+--- original cell 4 ---
+fields: ['text', 'relevant_candidates', 'id']
+
+--- original cell 4 ---
+fields: ['text', 'id']
+
+--- original cell 4 ---
+fields: ['text', 'relevant_candidates', 'id']
+
+--- original cell 4 ---
+fields: ['text', 'id']
+
+--- original cell 4 ---
+fields: ['text', 'id']
+
+--- original cell 4 ---
+fields: ['text', 'id']
+{'Train': (827, 4320), 'Dev': (118, 1023), 'Test': (237, 1727)} (queries, candidates)
+
+--- original cell 12 ---
+827 train queries, 5308 positive pairs, distillation: False
+
+--- original cell 13 ---
+lorma: 6.97M trainable of 278.1M parameters
+dev micro-F1@7 with the Phase-1 representations only (raw): 0.2268
+   epoch 0 (no fine-tuning) dev 0.3824
+step 20/1326 loss 5.2027 | 4.9 min
+step 40/1326 loss 6.7224 | 7.1 min
+step 60/1326 loss 4.2176 | 9.2 min
+step 120/1326 loss 2.5675 | 15.6 min
+step 140/1326 loss 2.1407 | 17.7 min
+step 160/1326 loss 2.7562 | 19.8 min
+step 180/1326 loss 2.4301 | 21.9 min
+step 200/1326 loss 2.8195 | 24.1 min
+step 220/1326 loss 1.5214 | 26.2 min
+step 240/1326 loss 1.8888 | 28.3 min
+step 260/1326 loss 2.0731 | 30.5 min
+step 280/1326 loss 1.6341 | 32.9 min
+step 300/1326 loss 1.5788 | 35.2 min
+step 320/1326 loss 2.8159 | 37.5 min
+step 340/1326 loss 1.8715 | 39.9 min
+step 360/1326 loss 1.6219 | 42.2 min
+step 380/1326 loss 1.7197 | 44.3 min
+step 400/1326 loss 1.4288 | 46.5 min
+step 420/1326 loss 1.4196 | 48.6 min
+step 440/1326 loss 1.9707 | 50.7 min
+step 460/1326 loss 1.5322 | 52.8 min
+step 480/1326 loss 0.8212 | 55.0 min
+step 500/1326 loss 1.5507 | 57.1 min
+step 520/1326 loss 2.0383 | 59.2 min
+step 540/1326 loss 1.5869 | 61.4 min
+step 560/1326 loss 1.5767 | 63.5 min
+step 580/1326 loss 1.9094 | 65.6 min
+step 600/1326 loss 2.2074 | 67.7 min
+step 620/1326 loss 2.3439 | 69.8 min
+step 640/1326 loss 1.7726 | 72.0 min
+step 660/1326 loss 2.1061 | 74.1 min
+   dev micro-F1@7 (model + lexical + hubness) 0.4147
+step 680/1326 loss 1.5989 | 79.1 min
+step 700/1326 loss 1.8616 | 81.2 min
+step 720/1326 loss 2.1308 | 83.3 min
+step 740/1326 loss 1.3307 | 85.4 min
+step 760/1326 loss 2.3351 | 87.6 min
+step 780/1326 loss 2.2978 | 89.7 min
+step 800/1326 loss 1.7682 | 92.0 min
+step 820/1326 loss 1.6587 | 94.3 min
+step 840/1326 loss 1.1097 | 96.7 min
+step 860/1326 loss 1.2969 | 99.0 min
+step 880/1326 loss 1.7935 | 101.3 min
+step 900/1326 loss 2.1506 | 103.5 min
+step 920/1326 loss 0.7127 | 105.7 min
+step 960/1326 loss 3.2231 | 109.9 min
+step 980/1326 loss 1.2359 | 112.1 min
+step 1000/1326 loss 3.2070 | 114.2 min
+step 1040/1326 loss 0.9730 | 118.4 min
+step 1060/1326 loss 1.5485 | 120.6 min
+step 1080/1326 loss 1.5244 | 122.7 min
+step 1100/1326 loss 1.7527 | 124.8 min
+step 1120/1326 loss 1.9093 | 126.9 min
+step 1140/1326 loss 1.4475 | 129.1 min
+step 1160/1326 loss 1.1548 | 131.2 min
+step 1200/1326 loss 1.0091 | 135.5 min
+step 1220/1326 loss 1.2486 | 137.6 min
+step 1240/1326 loss 1.5086 | 139.8 min
+step 1260/1326 loss 2.2111 | 141.9 min
+step 1280/1326 loss 1.8751 | 144.1 min
+step 1300/1326 loss 2.4907 | 146.2 min
+   dev micro-F1@7 (model + lexical + hubness) 0.4091
+
+--- original cell 15 ---
+dev micro-F1@7 | lexical only 0.3180 | model only 0.2657 | model before fine-tuning 0.2268
+best settings: [((0, 0.5, ('hub', 1, 0.08)), 0.448), ((0.08, 0.5, ('hub', 1, 0.08)), 0.4458), ((0.15, 0.5, ('hub', 1, 0.08)), 0.4447), ((0, 0.5, ('sink', 0.5)), 0.4436), ((0.08, 0.5, ('sink', 0.5)), 0.4425)]
+/kaggle/working/p7_lt_lorma_dev0.4480_m0_b0.5_hub1_0.08_submission.zip
+/kaggle/working/p7_lt_lorma_dev0.4458_m0.08_b0.5_hub1_0.08_submission.zip
+/kaggle/working/p7_lt_lorma_dev0.4447_m0.15_b0.5_hub1_0.08_submission.zip
+/kaggle/working/p7_lt_lorma_dev0.4436_m0_b0.5_sink0.5_submission.zip

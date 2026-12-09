@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this project, cite the repository and original dataset."
+title: LexFormer
+authors:
+  - family-names: Patel
+    given-names: Preet
+version: 0.1.0

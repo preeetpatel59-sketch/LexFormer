@@ -1,0 +1,9 @@
+# Original cell 2
+import p6_core as C, arch_legal_transformer as A
+FAST = False
+CKPT = ""
+TOK = ""
+CKPT = C.pick(CKPT, ["legal*transformer*.pt", "*.pt"])
+TOK = C.pick(TOK, ["*tokenizer*legal*.json", "*tokenizer*.json", "*tok*.json"])
+CFG = dict(lr=4e-4, epochs=4, hours=5.0, r=32, alpha=64, dump_teacher=40000, fast=FAST)
+C.run("p6_1_lt_lorma", A, CKPT, TOK, "lorma", CFG)

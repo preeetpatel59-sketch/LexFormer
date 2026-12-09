@@ -1,0 +1,74 @@
+[
+  {
+    "phase": 1,
+    "original": "legal-transformer-commented-p1 (6)(1).ipynb",
+    "sha256": "5a84b31367f7b66c80ec4024fc1d7559a67bf2fa24fdb1e9b0b845664328f79c",
+    "notebook": "notebooks/01_pretraining.ipynb",
+    "modules": []
+  },
+  {
+    "phase": 2,
+    "original": "lorma_legal_transformer-P2(1).ipynb",
+    "sha256": "ba9e5e35f830cd8641e65fd09fbf2120c92c5e0e9dff93cc7b33379781971eb7",
+    "notebook": "notebooks/02_legal_ner.ipynb",
+    "modules": [
+      "arch_legal_transformer.py",
+      "ner_core.py",
+      "ner_peft.py",
+      "ner_decode.py",
+      "ner_opt.py"
+    ]
+  },
+  {
+    "phase": 3,
+    "original": "lorma-legal-transformer-updated-P3(1).ipynb",
+    "sha256": "f40a7b998c45fa2adee9c61384d60a28925a0b77500e07a28e539b31b48857ab",
+    "notebook": "notebooks/03_rhetorical_roles.ipynb",
+    "modules": [
+      "rr_core.py",
+      "rr_peft.py",
+      "arch_legal_transformer.py"
+    ]
+  },
+  {
+    "phase": 4,
+    "original": "p4-lorma-legal-transformer(1).ipynb",
+    "sha256": "5a532e017816190c6575dd8e1be251271e518db08066c654d82c794349b58fbb",
+    "notebook": "notebooks/04_judgment_prediction.ipynb",
+    "modules": [
+      "cj_core.py",
+      "cj_peft.py",
+      "arch_legal_transformer.py"
+    ]
+  },
+  {
+    "phase": 5,
+    "original": "lorma-p5-updated (1)(1).ipynb",
+    "sha256": "62b9fdb0e81205c672d3bd5fc4298c04728b78cfa0ba1a72822299d370b2c061",
+    "notebook": "notebooks/05_statute_identification.ipynb",
+    "modules": [
+      "lsi_core.py",
+      "lsi_peft.py",
+      "arch_legal_transformer.py"
+    ]
+  },
+  {
+    "phase": 6,
+    "original": "p6-legal-lorma-transformer(1).ipynb",
+    "sha256": "716cad9017420dc56e5903718a3c6d2057e6695f80f9621602966d7194d77e4f",
+    "notebook": "notebooks/06_legal_summarization.ipynb",
+    "modules": [
+      "p6_core.py",
+      "arch_legal_transformer.py"
+    ]
+  },
+  {
+    "phase": 7,
+    "original": "p7-lorma-finetune-legal-transformer(1).ipynb",
+    "sha256": "7be363eb0ab13f28d974981945d2ad610ea468c47fd5a7aa8972619d3c538453",
+    "notebook": "notebooks/07_prior_case_retrieval.ipynb",
+    "modules": [
+      "arch_legal_transformer.py"
+    ]
+  }
+]

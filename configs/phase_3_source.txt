@@ -1,0 +1,96 @@
+# Original cell 1
+# ======================= PATHS (attach the files with "Add Input", then paste the paths shown in the right-hand panel) =======================
+CKPT = "/kaggle/input/datasets/priyanshusop/legal-transformer-final-pt-p2/legal_transformer_random_moredata_best_random_90_10.pt"   # Phase-1 Legal Transformer .pt
+TOK  = "/kaggle/input/datasets/priyanshusop/tokenizer-legal-transformer-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json"   # its tokenizer file
+HF_DATASET = "Exploration-Lab/CS-781-Capstone"   # downloaded with the Kaggle secret HF_TOKEN (Internet ON); skipped if the Phase-3 files are already attached
+
+# ======================= YOUR DECISIONS (pre-filled with the values chosen for the best Macro-F1; change any of them. The notebook stops with a clear message if one is set to None) =======================
+EPOCHS       = 9   # number of passes over all training windows. Trains EXACTLY this many epochs (no early stopping), so the dev run and the all-documents run match.
+BS           = 4   # windows per micro-batch (lower it if you see CUDA out-of-memory)
+ACCUM        = 4   # micro-batches per optimizer step (effective batch = BS * ACCUM windows)
+W            = 512   # window size in tokens (<= the model's trained length; see the printed limit). Only used when CTX = "window"
+CTX          = "window"   # "window" = BiGRU sees the neighbouring sentences | "sentence" = every sentence alone (baseline)
+HEAD_LR      = 2e-3   # learning rate of the new classifier head (BiGRU + linear)
+CLASS_POWER  = 0.5   # 0 = ordinary cross-entropy ... 1 = full inverse-frequency class weights (macro-F1 likes > 0)
+LABEL_SMOOTH = 0.05   # e.g. 0.0 - 0.1
+TAUS         = [0.0, 0.2]   # list of logit-adjustment strengths for the final decision, e.g. [0.0, 0.5, 1.0]; one submission zip is written per value
+DEV_SEEDS    = [0]   # list, e.g. [0]  (stage 1: train on train docs, validate on dev docs)
+FULL_SEEDS   = [0, 1]   # list, e.g. [0]  (stage 2: train on train + dev = ALL documents; probabilities of several seeds are averaged)
+SWA_LAST     = 3   # average the trainable weights of the last N epochs (0 = off)
+GRU_HIDDEN   = 256   # size of the BiGRU (e.g. 256)
+SNAP_EPOCHS  = [6, 7, 8]   # also keep the weights at these epochs and write predictions from each (list, [] = none); the last epoch is always 'final'
+VIT_LAMS     = [0.0, 1.0]   # strength(s) of left-to-right label-sequence smoothing (Viterbi with train transition counts); 0 = off. One zip per value, e.g. [0.0, 0.5]
+POS_FEAT     = True   # True = give the head the sentence's relative position in the document + domain (CL/IT)
+NEVER_PREDICT_BELOW = 50   # labels with fewer training sentences than this are never predicted and are weighed like this many examples (50 = PrecedentOverruled, 3 examples, is ignored); 0 = off
+RARE_DUP     = 2   # copies of windows that contain a rare label (1 = no oversampling)
+RARE_SHARE   = 0.04   # a label is 'rare' if it makes up less than this share of the training sentences (0.04 also counts PrecedentNotReliedUpon)
+TOK_MASK     = 0.05   # augmentation: probability of blanking each word token while training (0 = off; labels unchanged)
+
+PEFT_LR      = 3e-4   # learning rate of the adapter matrices
+R            = 16   # adapter rank
+ALPHA        = 32   # adapter scaling numerator
+LORA_DROPOUT = 0.05   # dropout inside the adapter (LoRA / rsLoRA only; LoRMA has none)
+HEAD_DROPOUT = 0.3   # dropout before the head
+
+STAGES = ("dev", "full")        # "dev" = measure on the dev documents; "full" = retrain on ALL documents (this is the one to submit). Use ("dev",) to only validate.
+SMOKE = False                   # (CPU test switch used while the notebook was checked; leave False)
+OUT = "/kaggle/working"
+
+# The only task-specific parts are the adapters (LoRMA) and the head; every other choice is in the cells above.
+
+if SMOKE:   # tiny settings for the CPU check only
+    EPOCHS, BS, ACCUM, W, CTX, HEAD_LR, CLASS_POWER, LABEL_SMOOTH, TAUS, DEV_SEEDS, FULL_SEEDS, SWA_LAST, GRU_HIDDEN, RARE_DUP, SNAP_EPOCHS, VIT_LAMS, POS_FEAT, NEVER_PREDICT_BELOW = 2, 2, 1, 128, "window", 2e-3, 0.5, 0.05, [0.0, 0.5], [0], [0], 1, 32, 2, [1], [0.0, 0.5], True, 5
+    SMOKE_DOCS = 6
+    PEFT_LR, R, ALPHA, LORA_DROPOUT, HEAD_DROPOUT = 2e-3, 4, 8, 0.05, 0.1
+
+# Original cell 5
+PATHS_USED = [CKPT, TOK]
+
+import sys, os, json, time, glob, random, zipfile
+import numpy as np, torch
+sys.path.insert(0, os.getcwd())
+import rr_core as C, rr_peft as P
+import arch_legal_transformer as A
+import importlib
+for _m in (C, P, A): importlib.reload(_m)      # pick up the newest files if this cell is re-run in the same session
+DECISIONS = dict(EPOCHS=EPOCHS, BS=BS, ACCUM=ACCUM, W=W, CTX=CTX, HEAD_LR=HEAD_LR, CLASS_POWER=CLASS_POWER, LABEL_SMOOTH=LABEL_SMOOTH, TAUS=TAUS, DEV_SEEDS=DEV_SEEDS, FULL_SEEDS=FULL_SEEDS, SWA_LAST=SWA_LAST, GRU_HIDDEN=GRU_HIDDEN, RARE_DUP=RARE_DUP, RARE_SHARE=RARE_SHARE, TOK_MASK=TOK_MASK, SNAP_EPOCHS=SNAP_EPOCHS, VIT_LAMS=VIT_LAMS, POS_FEAT=POS_FEAT, NEVER_PREDICT_BELOW=NEVER_PREDICT_BELOW, PEFT_LR=PEFT_LR, R=R, ALPHA=ALPHA, LORA_DROPOUT=LORA_DROPOUT, HEAD_DROPOUT=HEAD_DROPOUT)
+missing = [k for k, v in DECISIONS.items() if v is None]
+assert not missing, "Fill these in the Settings cell first: " + ", ".join(missing)
+for p in PATHS_USED: assert p and os.path.exists(p), f"Path not found: {p!r} - attach the file and paste its path in the Settings cell"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+torch.backends.cudnn.benchmark = True      # faster kernels for repeated window sizes (does not change results)
+print("device:", DEVICE, "| GPUs:", torch.cuda.device_count())
+os.makedirs(OUT, exist_ok=True); WORK = os.path.join(OUT, "_work"); os.makedirs(WORK, exist_ok=True)
+RESUME_DIRS = [d for d in glob.glob("/kaggle/input/**/_work", recursive=True)]      # a re-run can continue from an earlier session's finished runs if you attach its output
+
+C.ensure_phase3_data(repo=HF_DATASET)
+raw = C.load_all(); labels = raw["labels"]; K = len(labels); label2i = {l: i for i, l in enumerate(labels)}
+if SMOKE:
+    for part in ("train", "dev", "test"): raw[part] = dict(list(raw[part].items())[:int(SMOKE_DOCS)])
+print("labels:", labels)
+for part in ("train", "dev", "test"):
+    ds = raw[part]; print(f"{part:5s}: {len(ds)} documents ({sum(d['domain']=='CL' for d in ds.values())} CL / {sum(d['domain']=='IT' for d in ds.values())} IT), {sum(len(d['sents']) for d in ds.values())} sentences")
+ids = [d["id"] for d in raw["test"].values()]
+assert len(ids) == len(set(ids)), "a document id occurs in both CL_test and IT_test - read the evaluation script to see how the two files must be merged"
+tr_lab = [l for d in raw["train"].values() for l in d["labels"]]
+cnt = {l: tr_lab.count(l) for l in labels}; print("train label counts:", cnt)
+
+tok = A.load_tokenizer(TOK)
+bb0 = A.load_backbone(CKPT, device="cpu", max_len=1024)
+MAXTOK = 640
+print("backbone parameters:", f"{bb0.n_params:,}", "| usable context:", MAXTOK, "tokens")
+assert CTX == "sentence" or W + 2 <= MAXTOK, f"W={W} is longer than what this model was trained for ({MAXTOK} tokens)"
+MAX_SENT = 200 if CTX == "window" else min(200, MAXTOK - 2)
+data = dict(labels=labels, pad_id=tok.pad_id, raw=raw)
+for part in ("train", "dev", "test"): data[part] = C.encode_docs(raw[part], tok, label2i, MAX_SENT) if part != "test" else C.encode_docs(raw[part], tok, {**label2i}, MAX_SENT)
+lens = [sum(len(s) for s in e.ids) for e in data["train"].values()]
+print("tokens per training document: mean", int(np.mean(lens)), "max", max(lens))
+CFG = dict(epochs=EPOCHS, bs=BS, accum=ACCUM, W=W, ctx=CTX, class_power=CLASS_POWER, label_smooth=LABEL_SMOOTH, swa_last=SWA_LAST, rare_dup=RARE_DUP, rare_share=RARE_SHARE, tok_mask=TOK_MASK, snap_epochs=SNAP_EPOCHS, vit_lams=VIT_LAMS, never_predict_below=NEVER_PREDICT_BELOW, min_count=max(1, NEVER_PREDICT_BELOW), warmup=0.06, wd=0.01, clip=1.0, save_every=1500, dump_train=True)
+
+# Original cell 6
+NAME = "rr1_lt_lorma"
+def build(seed):
+    bb = A.load_backbone(CKPT, device="cpu", max_len=1024)
+    n = P.apply_linear_wrappers(bb, "lorma", bb.linear_names(), r=R, alpha=ALPHA, dropout=LORA_DROPOUT)
+    model = C.RRModel(bb, K, CTX, GRU_HIDDEN, HEAD_DROPOUT, n_extra=4 if POS_FEAT else 0)
+    return model, C.make_groups(model, HEAD_LR, PEFT_LR), f"lorma: {n} linear layers wrapped, r={R}, alpha={ALPHA}"

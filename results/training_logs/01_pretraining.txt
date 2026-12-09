@@ -1,0 +1,964 @@
+--- original cell 1 ---
+
+[Transformer | 1/13] Environment ready
+device = cuda
+gpu    = Tesla T4
+vram   = 15.6 GB
+note: 2 GPUs detected -- consider raising Settings.BATCH_SIZE / Settings.GEN_BATCH_SIZE (roughly x2) below so each GPU gets a full batch.
+    (ram) after setup: 0.58 GB
+
+--- original cell 2 ---
+
+[Transformer | 2/13] Preparing run settings + output folders
+sequence length = 640 tokens (prompt 512 + continuation 128)
+data budget: up to 25000 docs/source, 100000 docs total
+model: dim=896 layers=27 heads=14 head_dim=64 tied_embeddings=True (exact parameter count printed in PHASE 7)
+generation: genuine per-layer KV-cache (see CELL_MODEL) -- per-step compute does not grow with sequence length, unlike a from-scratch recompute
+decoding: 3 configs to be compared on held-out validation prompts after training (greedy, sampling_default, sampling_topk) -- the winner is used for the final official-test-set generation (CELL 13)
+checkpointing: top-3 val_loss checkpoints tracked during training, re-ranked by generation quality after training -- not just the single lowest-val-loss one
+optimizer updates for this split = up to 8500 (physical batch 4 x grad-accum 4 = effective batch 16), early stopping after 6 checks with no val-loss improvement
+LR schedule: linear warmup (6% of steps) -> cosine decay to 10% of peak LR
+regularization: dropout=0.2, weight_decay=0.05
+NOTE: full self-attention's O(seq_len^2) activation memory is a genuinely harder memory budget than GraphProp's windowed attention at the same model dim -- CELL 10's benchmark gives a real peak-GPU-memory reading on your hardware before CELL 11 commits to the full run; lower Settings.BATCH_SIZE further (keeping GRAD_ACCUM_STEPS x BATCH_SIZE = 16) if that reading is tight.
+
+--- original cell 3 ---
+
+[Transformer | 3/13] Resolving auth + data source URLs
+    (ram) start: 0.58 GB
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 149.8/149.8 kB 6.5 MB/s eta 0:00:00
+auth: using Kaggle Secrets HF_TOKEN
+auth: authenticated with the Hub
+  source[acts] -> https://huggingface.co/datasets/Exploration-Lab/CS-781-Capstone/resolve/main/Phase_1_Pretraining/Train/train_acts.json
+  source[high_courts] -> https://huggingface.co/datasets/Exploration-Lab/CS-781-Capstone/resolve/main/Phase_1_Pretraining/Train/train_high_courts.json
+  source[supreme_court] -> https://huggingface.co/datasets/Exploration-Lab/CS-781-Capstone/resolve/main/Phase_1_Pretraining/Train/train_supreme_court.json
+  source[tribunals] -> https://huggingface.co/datasets/Exploration-Lab/CS-781-Capstone/resolve/main/Phase_1_Pretraining/Train/train_tribunals.json
+
+Opening the official test stream (small file -- ordinary streaming is fine here)...
+
+--- original cell 3 ---
+test stream: opened
+    (ram) end: 0.75 GB
+
+--- original cell 4 ---
+
+[Transformer | 4/13] Building training corpus
+    (ram) start: 0.75 GB
+streaming 'acts' (cap 25000)...
+    acts: 200 docs
+    acts: 400 docs
+    acts: 600 docs
+    acts: 800 docs
+    acts: 1000 docs
+    acts: 1200 docs
+    acts: 1400 docs
+    acts: 1600 docs
+    acts: 1800 docs
+    acts: 2000 docs
+    acts: 2200 docs
+    acts: 2400 docs
+    acts: 2600 docs
+    acts: 2800 docs
+    acts: 3000 docs
+    acts: 3200 docs
+    acts: 3400 docs
+    acts: 3600 docs
+    acts: 3800 docs
+    acts: 4000 docs
+    acts: 4200 docs
+    acts: 4400 docs
+    acts: 4600 docs
+    acts: 4800 docs
+    acts: 5000 docs
+    acts: 5200 docs
+    acts: 5400 docs
+    acts: 5600 docs
+    acts: 5800 docs
+    acts: 6000 docs
+    acts: 6200 docs
+    acts: 6400 docs
+    acts: 6600 docs
+    acts: 6800 docs
+    acts: 7000 docs
+    acts: 7200 docs
+    acts: 7400 docs
+    acts: 7600 docs
+    acts: 7800 docs
+    acts: 8000 docs
+    acts: 8200 docs
+    acts: 8400 docs
+    acts: 8600 docs
+    acts: 8800 docs
+    acts: 9000 docs
+    acts: 9200 docs
+    acts: 9400 docs
+    acts: 9600 docs
+    acts: 9800 docs
+    acts: 10000 docs
+    acts: 10200 docs
+    acts: 10400 docs
+    acts: 10600 docs
+    acts: 10800 docs
+    acts: 11000 docs
+    acts: 11200 docs
+    acts: 11400 docs
+    acts: 11600 docs
+    acts: 11800 docs
+    acts: 12000 docs
+    acts: 12200 docs
+    acts: 12400 docs
+    acts: 12600 docs
+    acts: 12800 docs
+    acts: 13000 docs
+    acts: 13200 docs
+    acts: 13400 docs
+    acts: 13600 docs
+    acts: 13800 docs
+    acts: 14000 docs
+    acts: 14200 docs
+    acts: 14400 docs
+    acts: 14600 docs
+    acts: 14800 docs
+    acts: 15000 docs
+    acts: 15200 docs
+    acts: 15400 docs
+    acts: 15600 docs
+    acts: 15800 docs
+    acts: 16000 docs
+    acts: 16200 docs
+    acts: 16400 docs
+    acts: 16600 docs
+    acts: 16800 docs
+    acts: 17000 docs
+    acts: 17200 docs
+    acts: 17400 docs
+    acts: 17600 docs
+    acts: 17800 docs
+    acts: 18000 docs
+    acts: 18200 docs
+    acts: 18400 docs
+    acts: 18600 docs
+    acts: 18800 docs
+  -> 18820 docs from acts
+streaming 'high_courts' (cap 25000)...
+    high_courts: 200 docs
+    high_courts: 400 docs
+    high_courts: 600 docs
+    high_courts: 800 docs
+    high_courts: 1000 docs
+    high_courts: 1200 docs
+    high_courts: 1400 docs
+    high_courts: 1600 docs
+    high_courts: 1800 docs
+    high_courts: 2000 docs
+    high_courts: 2200 docs
+    high_courts: 2400 docs
+    high_courts: 2600 docs
+    high_courts: 2800 docs
+    high_courts: 3000 docs
+    high_courts: 3200 docs
+    high_courts: 3400 docs
+    high_courts: 3600 docs
+    high_courts: 3800 docs
+    high_courts: 4000 docs
+    high_courts: 4200 docs
+    high_courts: 4400 docs
+    high_courts: 4600 docs
+    high_courts: 4800 docs
+    high_courts: 5000 docs
+    high_courts: 5200 docs
+    high_courts: 5400 docs
+    high_courts: 5600 docs
+    high_courts: 5800 docs
+    high_courts: 6000 docs
+    high_courts: 6200 docs
+    high_courts: 6400 docs
+    high_courts: 6600 docs
+    high_courts: 6800 docs
+    high_courts: 7000 docs
+    high_courts: 7200 docs
+    high_courts: 7400 docs
+    high_courts: 7600 docs
+    high_courts: 7800 docs
+    high_courts: 8000 docs
+    high_courts: 8200 docs
+    high_courts: 8400 docs
+    high_courts: 8600 docs
+    high_courts: 8800 docs
+    high_courts: 9000 docs
+    high_courts: 9200 docs
+    high_courts: 9400 docs
+    high_courts: 9600 docs
+    high_courts: 9800 docs
+    high_courts: 10000 docs
+    high_courts: 10200 docs
+    high_courts: 10400 docs
+    high_courts: 10600 docs
+    high_courts: 10800 docs
+    high_courts: 11000 docs
+    high_courts: 11200 docs
+    high_courts: 11400 docs
+    high_courts: 11600 docs
+    high_courts: 11800 docs
+    high_courts: 12000 docs
+    high_courts: 12200 docs
+    high_courts: 12400 docs
+    high_courts: 12600 docs
+    high_courts: 12800 docs
+    high_courts: 13000 docs
+    high_courts: 13200 docs
+    high_courts: 13400 docs
+    high_courts: 13600 docs
+    high_courts: 13800 docs
+    high_courts: 14000 docs
+    high_courts: 14200 docs
+    high_courts: 14400 docs
+    high_courts: 14600 docs
+    high_courts: 14800 docs
+    high_courts: 15000 docs
+    high_courts: 15200 docs
+    high_courts: 15400 docs
+    high_courts: 15600 docs
+    high_courts: 15800 docs
+    high_courts: 16000 docs
+    high_courts: 16200 docs
+    high_courts: 16400 docs
+    high_courts: 16600 docs
+    high_courts: 16800 docs
+    high_courts: 17000 docs
+    high_courts: 17200 docs
+    high_courts: 17400 docs
+    high_courts: 17600 docs
+    high_courts: 17800 docs
+    high_courts: 18000 docs
+    high_courts: 18200 docs
+    high_courts: 18400 docs
+    high_courts: 18600 docs
+    high_courts: 18800 docs
+    high_courts: 19000 docs
+    high_courts: 19200 docs
+    high_courts: 19400 docs
+    high_courts: 19600 docs
+    high_courts: 19800 docs
+    high_courts: 20000 docs
+    high_courts: 20200 docs
+    high_courts: 20400 docs
+    high_courts: 20600 docs
+    high_courts: 20800 docs
+    high_courts: 21000 docs
+    high_courts: 21200 docs
+    high_courts: 21400 docs
+    high_courts: 21600 docs
+    high_courts: 21800 docs
+    high_courts: 22000 docs
+    high_courts: 22200 docs
+    high_courts: 22400 docs
+    high_courts: 22600 docs
+    high_courts: 22800 docs
+    high_courts: 23000 docs
+    high_courts: 23200 docs
+    high_courts: 23400 docs
+    high_courts: 23600 docs
+    high_courts: 23800 docs
+    high_courts: 24000 docs
+    high_courts: 24200 docs
+    high_courts: 24400 docs
+    high_courts: 24600 docs
+    high_courts: 24800 docs
+    high_courts: 25000 docs
+  -> 25000 docs from high_courts
+streaming 'supreme_court' (cap 25000)...
+    supreme_court: 200 docs
+    supreme_court: 400 docs
+    supreme_court: 600 docs
+    supreme_court: 800 docs
+    supreme_court: 1000 docs
+    supreme_court: 1200 docs
+    supreme_court: 1400 docs
+    supreme_court: 1600 docs
+    supreme_court: 1800 docs
+    supreme_court: 2000 docs
+    supreme_court: 2200 docs
+    supreme_court: 2400 docs
+    supreme_court: 2600 docs
+    supreme_court: 2800 docs
+    supreme_court: 3000 docs
+    supreme_court: 3200 docs
+    supreme_court: 3400 docs
+    supreme_court: 3600 docs
+    supreme_court: 3800 docs
+    supreme_court: 4000 docs
+    supreme_court: 4200 docs
+    supreme_court: 4400 docs
+    supreme_court: 4600 docs
+    supreme_court: 4800 docs
+    supreme_court: 5000 docs
+    supreme_court: 5200 docs
+    supreme_court: 5400 docs
+    supreme_court: 5600 docs
+    supreme_court: 5800 docs
+    supreme_court: 6000 docs
+    supreme_court: 6200 docs
+    supreme_court: 6400 docs
+    supreme_court: 6600 docs
+    supreme_court: 6800 docs
+    supreme_court: 7000 docs
+    supreme_court: 7200 docs
+    supreme_court: 7400 docs
+    supreme_court: 7600 docs
+    supreme_court: 7800 docs
+    supreme_court: 8000 docs
+    supreme_court: 8200 docs
+    supreme_court: 8400 docs
+    supreme_court: 8600 docs
+    supreme_court: 8800 docs
+    supreme_court: 9000 docs
+    supreme_court: 9200 docs
+    supreme_court: 9400 docs
+    supreme_court: 9600 docs
+    supreme_court: 9800 docs
+    supreme_court: 10000 docs
+    supreme_court: 10200 docs
+    supreme_court: 10400 docs
+    supreme_court: 10600 docs
+    supreme_court: 10800 docs
+    supreme_court: 11000 docs
+    supreme_court: 11200 docs
+    supreme_court: 11400 docs
+    supreme_court: 11600 docs
+    supreme_court: 11800 docs
+    supreme_court: 12000 docs
+    supreme_court: 12200 docs
+    supreme_court: 12400 docs
+    supreme_court: 12600 docs
+    supreme_court: 12800 docs
+    supreme_court: 13000 docs
+    supreme_court: 13200 docs
+    supreme_court: 13400 docs
+    supreme_court: 13600 docs
+    supreme_court: 13800 docs
+    supreme_court: 14000 docs
+    supreme_court: 14200 docs
+    supreme_court: 14400 docs
+    supreme_court: 14600 docs
+    supreme_court: 14800 docs
+    supreme_court: 15000 docs
+    supreme_court: 15200 docs
+    supreme_court: 15400 docs
+    supreme_court: 15600 docs
+    supreme_court: 15800 docs
+    supreme_court: 16000 docs
+    supreme_court: 16200 docs
+    supreme_court: 16400 docs
+    supreme_court: 16600 docs
+    supreme_court: 16800 docs
+    supreme_court: 17000 docs
+    supreme_court: 17200 docs
+    supreme_court: 17400 docs
+    supreme_court: 17600 docs
+    supreme_court: 17800 docs
+    supreme_court: 18000 docs
+    supreme_court: 18200 docs
+    supreme_court: 18400 docs
+    supreme_court: 18600 docs
+    supreme_court: 18800 docs
+    supreme_court: 19000 docs
+    supreme_court: 19200 docs
+    supreme_court: 19400 docs
+    supreme_court: 19600 docs
+    supreme_court: 19800 docs
+    supreme_court: 20000 docs
+    supreme_court: 20200 docs
+    supreme_court: 20400 docs
+    supreme_court: 20600 docs
+    supreme_court: 20800 docs
+    supreme_court: 21000 docs
+    supreme_court: 21200 docs
+    supreme_court: 21400 docs
+    supreme_court: 21600 docs
+    supreme_court: 21800 docs
+    supreme_court: 22000 docs
+    supreme_court: 22200 docs
+    supreme_court: 22400 docs
+    supreme_court: 22600 docs
+    supreme_court: 22800 docs
+    supreme_court: 23000 docs
+    supreme_court: 23200 docs
+    supreme_court: 23400 docs
+    supreme_court: 23600 docs
+    supreme_court: 23800 docs
+    supreme_court: 24000 docs
+    supreme_court: 24200 docs
+    supreme_court: 24400 docs
+    supreme_court: 24600 docs
+    supreme_court: 24800 docs
+    supreme_court: 25000 docs
+  -> 25000 docs from supreme_court
+streaming 'tribunals' (cap 25000)...
+    tribunals: 200 docs
+    tribunals: 400 docs
+    tribunals: 600 docs
+    tribunals: 800 docs
+    tribunals: 1000 docs
+    tribunals: 1200 docs
+    tribunals: 1400 docs
+    tribunals: 1600 docs
+    tribunals: 1800 docs
+    tribunals: 2000 docs
+    tribunals: 2200 docs
+    tribunals: 2400 docs
+    tribunals: 2600 docs
+    tribunals: 2800 docs
+    tribunals: 3000 docs
+    tribunals: 3200 docs
+    tribunals: 3400 docs
+    tribunals: 3600 docs
+    tribunals: 3800 docs
+    tribunals: 4000 docs
+    tribunals: 4200 docs
+    tribunals: 4400 docs
+    tribunals: 4600 docs
+    tribunals: 4800 docs
+    tribunals: 5000 docs
+    tribunals: 5200 docs
+    tribunals: 5400 docs
+    tribunals: 5600 docs
+    tribunals: 5800 docs
+    tribunals: 6000 docs
+    tribunals: 6200 docs
+    tribunals: 6400 docs
+    tribunals: 6600 docs
+    tribunals: 6800 docs
+    tribunals: 7000 docs
+    tribunals: 7200 docs
+    tribunals: 7400 docs
+    tribunals: 7600 docs
+    tribunals: 7800 docs
+    tribunals: 8000 docs
+    tribunals: 8200 docs
+    tribunals: 8400 docs
+    tribunals: 8600 docs
+    tribunals: 8800 docs
+    tribunals: 9000 docs
+    tribunals: 9200 docs
+    tribunals: 9400 docs
+    tribunals: 9600 docs
+    tribunals: 9800 docs
+    tribunals: 10000 docs
+    tribunals: 10200 docs
+    tribunals: 10400 docs
+    tribunals: 10600 docs
+    tribunals: 10800 docs
+    tribunals: 11000 docs
+    tribunals: 11200 docs
+    tribunals: 11400 docs
+    tribunals: 11600 docs
+    tribunals: 11800 docs
+    tribunals: 12000 docs
+    tribunals: 12200 docs
+    tribunals: 12400 docs
+    tribunals: 12600 docs
+    tribunals: 12800 docs
+    tribunals: 13000 docs
+    tribunals: 13200 docs
+    tribunals: 13400 docs
+    tribunals: 13600 docs
+    tribunals: 13800 docs
+    tribunals: 14000 docs
+    tribunals: 14200 docs
+    tribunals: 14400 docs
+    tribunals: 14600 docs
+    tribunals: 14800 docs
+    tribunals: 15000 docs
+    tribunals: 15200 docs
+    tribunals: 15400 docs
+    tribunals: 15600 docs
+    tribunals: 15800 docs
+    tribunals: 16000 docs
+    tribunals: 16200 docs
+    tribunals: 16400 docs
+    tribunals: 16600 docs
+    tribunals: 16800 docs
+    tribunals: 17000 docs
+    tribunals: 17200 docs
+    tribunals: 17400 docs
+    tribunals: 17600 docs
+    tribunals: 17800 docs
+    tribunals: 18000 docs
+    tribunals: 18200 docs
+    tribunals: 18400 docs
+    tribunals: 18600 docs
+    tribunals: 18800 docs
+    tribunals: 19000 docs
+    tribunals: 19200 docs
+    tribunals: 19400 docs
+    tribunals: 19600 docs
+    tribunals: 19800 docs
+    tribunals: 20000 docs
+    tribunals: 20200 docs
+    tribunals: 20400 docs
+    tribunals: 20600 docs
+    tribunals: 20800 docs
+    tribunals: 21000 docs
+    tribunals: 21200 docs
+    tribunals: 21400 docs
+    tribunals: 21600 docs
+    tribunals: 21800 docs
+    tribunals: 22000 docs
+    tribunals: 22200 docs
+    tribunals: 22400 docs
+    tribunals: 22600 docs
+    tribunals: 22800 docs
+    tribunals: 23000 docs
+    tribunals: 23200 docs
+    tribunals: 23400 docs
+    tribunals: 23600 docs
+    tribunals: 23800 docs
+    tribunals: 24000 docs
+    tribunals: 24200 docs
+    tribunals: 24400 docs
+    tribunals: 24600 docs
+    tribunals: 24800 docs
+    tribunals: 25000 docs
+  -> 25000 docs from tribunals
+
+corpus size = 93820 docs; by source: {'acts': 18820, 'high_courts': 25000, 'supreme_court': 25000, 'tribunals': 25000}
+    (ram) end: 1.13 GB
+
+--- original cell 5 ---
+
+[Transformer | 5/13] Collecting official test prompts
+first row: 1000 keys, sample ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
+flattened format detected: row keys are IDs, values are prompts
+collected 1000 test prompts
+    (ram) end: 1.15 GB
+
+--- original cell 6 ---
+
+[Transformer | 6/13] Training tokenizer (from-scratch byte-level BPE on this project's own corpus)
+    (ram) start: 1.15 GB
+    BPE training: 11742 merges learned (target 11742) in 23.7s over 30925 unique pretoken types -> final vocab size = 12000
+vocab size = 12000 (target was 12000)
+    (ram) end: 1.20 GB
+
+--- original cell 8 ---
+
+[Transformer | 7/13] Building this notebook's split: Random 90/10 holdout
+
+--- original cell 9 ---
+
+[Transformer | 8/13] Defining dataset + training loop + evaluation functions
+    (ram) start: 2.23 GB
+    (ram) end: 2.23 GB
+
+--- original cell 10 ---
+split=random_90_10: train=84438 val=9382
+
+--- original cell 11 ---
+
+[Transformer | 10/13] Benchmarking training + generation speed on this hardware
+host ram before benchmark: 2.23 GB
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 11 ---
+
+3.39 sec/optimizer-update (each covering 4 micro-batches) on cuda; up to 8500 updates planned -> ~480.5 min if it runs to the cap (early stopping may end it sooner; periodic validation checks every 100 updates add a little more on top)
+host ram after probe: 3.13 GB (+0.89 GB)
+if this keeps climbing a lot on re-runs, lower Settings.DOCS_PER_SOURCE_CAP/TOTAL_DOCS_CAP above.
+peak GPU memory: 9.18 / 15.6 GB
+
+--- original cell 11 ---
+
+2.24 sec/example generating (KV-cache); 1000 test prompts -> ~37.4 min for the full test set
+
+--- original cell 12 ---
+
+[Transformer | 11/13] Training on split=random_90_10
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 12 ---
+    [random] update 50/8500: loss=8.0099 lr=2.94e-05
+    [random] update 100/8500: loss=6.7418 lr=5.88e-05
+    [eval] update 100/8500: train_loss=7.3759 (ppl=1596.95)  val_loss=5.8065 (ppl=332.46)  <-- new best
+    [random] update 150/8500: loss=6.1099 lr=8.82e-05
+    [random] update 200/8500: loss=5.7237 lr=1.18e-04
+    [eval] update 200/8500: train_loss=5.9168 (ppl=371.22)  val_loss=4.9417 (ppl=140.00)  <-- new best
+    [random] update 250/8500: loss=5.4274 lr=1.47e-04
+    [random] update 300/8500: loss=5.1560 lr=1.76e-04
+    [eval] update 300/8500: train_loss=5.2917 (ppl=198.68)  val_loss=4.3729 (ppl=79.27)  <-- new best
+    [random] update 350/8500: loss=4.9465 lr=2.06e-04
+    [random] update 400/8500: loss=4.8001 lr=2.35e-04
+    [eval] update 400/8500: train_loss=4.8733 (ppl=130.75)  val_loss=3.9996 (ppl=54.58)  <-- new best
+    [random] update 450/8500: loss=4.6797 lr=2.65e-04
+    [random] update 500/8500: loss=4.5760 lr=2.94e-04
+    [eval] update 500/8500: train_loss=4.6279 (ppl=102.30)  val_loss=3.7017 (ppl=40.52)  <-- new best
+    [random] update 550/8500: loss=4.4491 lr=3.00e-04
+    [random] update 600/8500: loss=4.3601 lr=3.00e-04
+    [eval] update 600/8500: train_loss=4.4046 (ppl=81.83)  val_loss=3.4123 (ppl=30.33)  <-- new best
+    [random] update 650/8500: loss=4.2961 lr=3.00e-04
+    [random] update 700/8500: loss=4.2352 lr=3.00e-04
+    [eval] update 700/8500: train_loss=4.2657 (ppl=71.21)  val_loss=3.2756 (ppl=26.46)  <-- new best
+    [random] update 750/8500: loss=4.1657 lr=2.99e-04
+    [random] update 800/8500: loss=4.0835 lr=2.99e-04
+    [eval] update 800/8500: train_loss=4.1246 (ppl=61.84)  val_loss=3.1237 (ppl=22.73)  <-- new best
+    [random] update 850/8500: loss=4.0602 lr=2.99e-04
+    [random] update 900/8500: loss=4.0407 lr=2.98e-04
+    [eval] update 900/8500: train_loss=4.0505 (ppl=57.43)  val_loss=3.0531 (ppl=21.18)  <-- new best
+    [random] update 950/8500: loss=4.0084 lr=2.98e-04
+    [random] update 1000/8500: loss=3.9588 lr=2.98e-04
+    [eval] update 1000/8500: train_loss=3.9836 (ppl=53.71)  val_loss=3.0549 (ppl=21.22)
+    [random] update 1050/8500: loss=3.9538 lr=2.97e-04
+    [random] update 1100/8500: loss=3.8620 lr=2.96e-04
+    [eval] update 1100/8500: train_loss=3.9079 (ppl=49.79)  val_loss=2.8728 (ppl=17.69)  <-- new best
+    [random] update 1150/8500: loss=3.9482 lr=2.96e-04
+    [random] update 1200/8500: loss=3.8586 lr=2.95e-04
+    [eval] update 1200/8500: train_loss=3.9034 (ppl=49.57)  val_loss=2.9099 (ppl=18.35)
+    [random] update 1250/8500: loss=3.8088 lr=2.94e-04
+    [random] update 1300/8500: loss=3.8149 lr=2.94e-04
+    [eval] update 1300/8500: train_loss=3.8118 (ppl=45.23)  val_loss=2.8190 (ppl=16.76)  <-- new best
+    [random] update 1350/8500: loss=3.7600 lr=2.93e-04
+    [random] update 1400/8500: loss=3.8188 lr=2.92e-04
+    [eval] update 1400/8500: train_loss=3.7894 (ppl=44.23)  val_loss=2.8259 (ppl=16.88)
+    [random] update 1450/8500: loss=3.7491 lr=2.91e-04
+    [random] update 1500/8500: loss=3.7539 lr=2.90e-04
+    [eval] update 1500/8500: train_loss=3.7515 (ppl=42.58)  val_loss=2.7259 (ppl=15.27)  <-- new best
+    [random] update 1550/8500: loss=3.7317 lr=2.89e-04
+    [random] update 1600/8500: loss=3.7243 lr=2.88e-04
+    [eval] update 1600/8500: train_loss=3.7280 (ppl=41.60)  val_loss=2.6635 (ppl=14.35)  <-- new best
+    [random] update 1650/8500: loss=3.6797 lr=2.87e-04
+    [random] update 1700/8500: loss=3.6956 lr=2.86e-04
+    [eval] update 1700/8500: train_loss=3.6876 (ppl=39.95)  val_loss=2.6754 (ppl=14.52)
+    [random] update 1750/8500: loss=3.6396 lr=2.84e-04
+    [random] update 1800/8500: loss=3.6572 lr=2.83e-04
+    [eval] update 1800/8500: train_loss=3.6484 (ppl=38.41)  val_loss=2.7024 (ppl=14.92)
+    [random] update 1850/8500: loss=3.6099 lr=2.82e-04
+    [random] update 1900/8500: loss=3.6046 lr=2.80e-04
+    [eval] update 1900/8500: train_loss=3.6072 (ppl=36.86)  val_loss=2.6105 (ppl=13.61)  <-- new best
+    [random] update 1950/8500: loss=3.5737 lr=2.79e-04
+    [random] update 2000/8500: loss=3.6114 lr=2.78e-04
+    [eval] update 2000/8500: train_loss=3.5925 (ppl=36.33)  val_loss=2.5974 (ppl=13.43)  <-- new best
+    [random] update 2100/8500: loss=3.5277 lr=2.74e-04
+    [eval] update 2100/8500: train_loss=3.5349 (ppl=34.29)  val_loss=2.5304 (ppl=12.56)  <-- new best
+    [random] update 2200/8500: loss=3.5243 lr=2.71e-04
+    [eval] update 2200/8500: train_loss=3.5179 (ppl=33.71)  val_loss=2.5127 (ppl=12.34)  <-- new best
+    [random] update 2250/8500: loss=3.4861 lr=2.70e-04
+    [random] update 2300/8500: loss=3.4797 lr=2.68e-04
+    [eval] update 2300/8500: train_loss=3.4829 (ppl=32.55)  val_loss=2.4148 (ppl=11.19)  <-- new best
+    [random] update 2350/8500: loss=3.4645 lr=2.66e-04
+    [random] update 2400/8500: loss=3.4729 lr=2.64e-04
+    [eval] update 2400/8500: train_loss=3.4687 (ppl=32.09)  val_loss=2.3577 (ppl=10.57)  <-- new best
+    [random] update 2450/8500: loss=3.4172 lr=2.63e-04
+    [random] update 2500/8500: loss=3.4571 lr=2.61e-04
+    [eval] update 2500/8500: train_loss=3.4372 (ppl=31.10)  val_loss=2.4123 (ppl=11.16)
+    [random] update 2550/8500: loss=3.4121 lr=2.59e-04
+    [random] update 2600/8500: loss=3.4346 lr=2.57e-04
+    [eval] update 2600/8500: train_loss=3.4233 (ppl=30.67)  val_loss=2.3878 (ppl=10.89)
+    [random] update 2650/8500: loss=3.3606 lr=2.55e-04
+    [random] update 2700/8500: loss=3.4160 lr=2.53e-04
+    [eval] update 2700/8500: train_loss=3.3883 (ppl=29.62)  val_loss=2.3639 (ppl=10.63)
+    [random] update 2750/8500: loss=3.3724 lr=2.51e-04
+    [random] update 2800/8500: loss=3.3927 lr=2.49e-04
+    [eval] update 2800/8500: train_loss=3.3826 (ppl=29.45)  val_loss=2.3772 (ppl=10.77)
+    [random] update 2850/8500: loss=3.3778 lr=2.47e-04
+    [random] update 2900/8500: loss=3.3218 lr=2.45e-04
+    [eval] update 2900/8500: train_loss=3.3498 (ppl=28.50)  val_loss=2.2887 (ppl=9.86)  <-- new best
+    [random] update 2950/8500: loss=3.3316 lr=2.43e-04
+    [random] update 3000/8500: loss=3.3047 lr=2.40e-04
+    [eval] update 3000/8500: train_loss=3.3182 (ppl=27.61)  val_loss=2.2788 (ppl=9.76)  <-- new best
+    [random] update 3050/8500: loss=3.3120 lr=2.38e-04
+    [random] update 3100/8500: loss=3.2721 lr=2.36e-04
+    [eval] update 3100/8500: train_loss=3.2920 (ppl=26.90)  val_loss=2.2809 (ppl=9.79)
+    [random] update 3150/8500: loss=3.3220 lr=2.34e-04
+    [random] update 3200/8500: loss=3.2771 lr=2.31e-04
+    [eval] update 3200/8500: train_loss=3.2995 (ppl=27.10)  val_loss=2.2573 (ppl=9.56)  <-- new best
+    [random] update 3250/8500: loss=3.3021 lr=2.29e-04
+    [random] update 3300/8500: loss=3.2632 lr=2.27e-04
+    [eval] update 3300/8500: train_loss=3.2826 (ppl=26.65)  val_loss=2.2032 (ppl=9.05)  <-- new best
+    [random] update 3350/8500: loss=3.2532 lr=2.24e-04
+    [random] update 3400/8500: loss=3.2515 lr=2.22e-04
+    [eval] update 3400/8500: train_loss=3.2523 (ppl=25.85)  val_loss=2.1944 (ppl=8.98)  <-- new best
+    [random] update 3450/8500: loss=3.2797 lr=2.19e-04
+    [random] update 3500/8500: loss=3.2788 lr=2.17e-04
+    [eval] update 3500/8500: train_loss=3.2793 (ppl=26.56)  val_loss=2.1333 (ppl=8.44)  <-- new best
+    [random] update 3550/8500: loss=3.2109 lr=2.15e-04
+    [random] update 3600/8500: loss=3.2270 lr=2.12e-04
+    [eval] update 3600/8500: train_loss=3.2190 (ppl=25.00)  val_loss=2.1968 (ppl=9.00)
+    [random] update 3650/8500: loss=3.2303 lr=2.10e-04
+    [random] update 3700/8500: loss=3.1855 lr=2.07e-04
+    [eval] update 3700/8500: train_loss=3.2079 (ppl=24.73)  val_loss=2.0941 (ppl=8.12)  <-- new best
+    [random] update 3750/8500: loss=3.2143 lr=2.05e-04
+    [random] update 3800/8500: loss=3.1926 lr=2.02e-04
+    [eval] update 3800/8500: train_loss=3.2034 (ppl=24.62)  val_loss=2.1515 (ppl=8.60)
+    [random] update 3850/8500: loss=3.2067 lr=1.99e-04
+    [random] update 3900/8500: loss=3.1967 lr=1.97e-04
+    [random] update 3950/8500: loss=3.1585 lr=1.94e-04
+    [eval] update 4000/8500: train_loss=3.1422 (ppl=23.15)  val_loss=2.0629 (ppl=7.87)  <-- new best
+    [random] update 4050/8500: loss=3.1574 lr=1.89e-04
+    [random] update 4100/8500: loss=3.1422 lr=1.86e-04
+    [eval] update 4100/8500: train_loss=3.1498 (ppl=23.33)  val_loss=2.0864 (ppl=8.06)
+    [random] update 4150/8500: loss=3.1303 lr=1.84e-04
+    [random] update 4200/8500: loss=3.1103 lr=1.81e-04
+    [eval] update 4200/8500: train_loss=3.1203 (ppl=22.65)  val_loss=2.1451 (ppl=8.54)
+    [random] update 4250/8500: loss=3.1657 lr=1.79e-04
+    [random] update 4300/8500: loss=3.1538 lr=1.76e-04
+    [eval] update 4300/8500: train_loss=3.1597 (ppl=23.56)  val_loss=2.1048 (ppl=8.21)
+    [random] update 4350/8500: loss=3.0876 lr=1.73e-04
+    [random] update 4400/8500: loss=3.1011 lr=1.71e-04
+    [eval] update 4400/8500: train_loss=3.0943 (ppl=22.07)  val_loss=2.0400 (ppl=7.69)  <-- new best
+    [random] update 4450/8500: loss=3.1595 lr=1.68e-04
+    [random] update 4600/8500: loss=3.0871 lr=1.60e-04
+    [random] update 4650/8500: loss=3.0888 lr=1.57e-04
+    [random] update 4750/8500: loss=3.1153 lr=1.52e-04
+    [random] update 4800/8500: loss=3.0575 lr=1.49e-04
+    [eval] update 4800/8500: train_loss=3.0864 (ppl=21.90)  val_loss=1.9954 (ppl=7.36)  <-- new best
+    [random] update 4850/8500: loss=3.0897 lr=1.47e-04
+    [random] update 4900/8500: loss=3.0968 lr=1.44e-04
+    [eval] update 4900/8500: train_loss=3.0933 (ppl=22.05)  val_loss=1.9916 (ppl=7.33)
+    [random] update 4950/8500: loss=3.0820 lr=1.42e-04
+    [random] update 5000/8500: loss=3.0962 lr=1.39e-04
+    [eval] update 5000/8500: train_loss=3.0891 (ppl=21.96)  val_loss=1.9915 (ppl=7.33)
+    [random] update 5050/8500: loss=3.0554 lr=1.36e-04
+    [random] update 5100/8500: loss=3.0868 lr=1.34e-04
+    [eval] update 5100/8500: train_loss=3.0711 (ppl=21.57)  val_loss=2.0518 (ppl=7.78)
+    [random] update 5150/8500: loss=3.1015 lr=1.31e-04
+    [random] update 5200/8500: loss=3.0283 lr=1.29e-04
+    [eval] update 5200/8500: train_loss=3.0649 (ppl=21.43)  val_loss=1.9514 (ppl=7.04)  <-- new best
+    [random] update 5250/8500: loss=3.0728 lr=1.26e-04
+    [random] update 5300/8500: loss=2.9893 lr=1.24e-04
+    [eval] update 5300/8500: train_loss=3.0310 (ppl=20.72)  val_loss=1.9779 (ppl=7.23)
+    [random] update 5350/8500: loss=3.0329 lr=1.21e-04
+    [random] update 5400/8500: loss=2.9966 lr=1.19e-04
+    [eval] update 5400/8500: train_loss=3.0148 (ppl=20.38)  val_loss=1.9876 (ppl=7.30)
+    [random] update 5500/8500: loss=3.0113 lr=1.14e-04
+    [eval] update 5500/8500: train_loss=2.9952 (ppl=19.99)  val_loss=1.8855 (ppl=6.59)  <-- new best
+    [random] update 5550/8500: loss=2.9958 lr=1.11e-04
+    [random] update 5600/8500: loss=2.9693 lr=1.09e-04
+    [eval] update 5600/8500: train_loss=2.9826 (ppl=19.74)  val_loss=1.9537 (ppl=7.05)
+    [random] update 5650/8500: loss=2.9849 lr=1.06e-04
+    [random] update 5700/8500: loss=3.0120 lr=1.04e-04
+    [eval] update 5700/8500: train_loss=2.9984 (ppl=20.05)  val_loss=2.0370 (ppl=7.67)
+    [random] update 5750/8500: loss=2.9437 lr=1.02e-04
+    [random] update 5800/8500: loss=2.9428 lr=9.92e-05
+    [eval] update 5800/8500: train_loss=2.9433 (ppl=18.98)  val_loss=1.9032 (ppl=6.71)
+    [random] update 5850/8500: loss=2.9687 lr=9.69e-05
+    [random] update 5900/8500: loss=2.9491 lr=9.47e-05
+    [eval] update 5900/8500: train_loss=2.9589 (ppl=19.28)  val_loss=1.8920 (ppl=6.63)
+    [random] update 5950/8500: loss=2.9916 lr=9.24e-05
+    [random] update 6000/8500: loss=2.9315 lr=9.02e-05
+    [eval] update 6000/8500: train_loss=2.9615 (ppl=19.33)  val_loss=1.9614 (ppl=7.11)
+    [random] update 6050/8500: loss=2.9687 lr=8.80e-05
+    [random] update 6100/8500: loss=2.9369 lr=8.58e-05
+    [eval] update 6100/8500: train_loss=2.9528 (ppl=19.16)  val_loss=1.9499 (ppl=7.03)
+    EARLY STOPPING: val_loss hasn't improved for 6 consecutive checks (train_loss is still falling -- classic overfitting signature) -- stopping at update 6100/8500
+
+training stopped EARLY at update 6100 (configured cap was 8500) -- picking a checkpoint below from the top-3 val_loss snapshots, not the final (already-overfitting) weights.
+
+top-3 checkpoints by val_loss (Settings.TOP_K_CHECKPOINTS=3):
+    step= 5500  val_loss=1.8855  val_ppl=6.59
+    step= 5900  val_loss=1.8920  val_ppl=6.63
+    step= 5800  val_loss=1.9032  val_ppl=6.71
+
+[Transformer | 11/13] Comparing decoding configs on held-out validation prompts
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 12 ---
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 61.1/61.1 kB 2.9 MB/s eta 0:00:00
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+
+decoding-config comparison (held-out validation prompts):
+    greedy             bertscore_f1=0.8340
+    sampling_default   bertscore_f1=0.8250
+    sampling_topk      bertscore_f1=0.8178
+-> winning decoding config: greedy
+
+[Transformer | 11/13] Re-ranking candidate checkpoints by generation quality
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+
+checkpoint comparison (val_loss vs. generation quality, decoding=greedy):
+    step= 5500  val_loss=1.8855  val_ppl=6.59  bertscore_f1=0.8340
+    step= 5900  val_loss=1.8920  val_ppl=6.63  bertscore_f1=0.8349
+    step= 5800  val_loss=1.9032  val_ppl=6.71  bertscore_f1=0.8240
+-> winning checkpoint: step=5900 (val_loss=1.8920) -- NOT the lowest-val-loss one, chosen instead for its generation quality
+
+--- original cell 12 ---
+RobertaModel LOAD REPORT from: roberta-large
+Key                             | Status     | 
+--------------------------------+------------+-
+lm_head.dense.weight            | UNEXPECTED | 
+roberta.embeddings.position_ids | UNEXPECTED | 
+lm_head.layer_norm.bias         | UNEXPECTED | 
+lm_head.layer_norm.weight       | UNEXPECTED | 
+lm_head.bias                    | UNEXPECTED | 
+lm_head.dense.bias              | UNEXPECTED | 
+pooler.dense.weight             | MISSING    | 
+pooler.dense.bias               | MISSING    | 
+
+Notes:
+- UNEXPECTED	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 12 ---
+
+-> final_train_loss=2.8559 (ppl=17.39)  best_val_loss=1.8920 (ppl=6.63)  val_n=150  bertscore_f1=0.8307  [checkpoint step=5900, decoding=greedy]
+parameters = 271,180,672 (must be within 50M-300M per doc 7.5)
+
+--- original cell 13 ---
+
+[Transformer | 11/13] Plotting training vs. validation loss
+
+--- original cell 13 ---
+saved: /kaggle/working/loss_curve_legal_transformer_random_moredata.png
+final train_loss=2.9528 (ppl=19.16)  final val_loss=1.9499 (ppl=7.03)  gap=-1.0029
+
+--- original cell 14 ---
+
+[Transformer | 12/13] Saving checkpoint and score record
+saved: /kaggle/working/checkpoints/legal_transformer_random_moredata_best_random_90_10.pt
+saved (also at /kaggle/working root): /kaggle/working/legal_transformer_random_moredata_best_random_90_10.pt
+saved tokenizer: /kaggle/working/tokenizer_legal_transformer_random_moredata_random_90_10.json
+score record: /kaggle/working/score_legal_transformer_random_moredata.json
+
+COMPARE ACROSS NOTEBOOKS: check bertscore_f1 against this same architecture's other 2 split-notebooks, then keep only the winning split's submission.zip (built next).
+    multi-GPU: using 2 GPUs via nn.DataParallel
+
+--- original cell 15 ---
+
+[Transformer | 13/13] Generating official test predictions + packaging submission
+decoding config used for this final generation: greedy (chosen empirically on held-out validation prompts in CELL 11 -- see its comparison table)
+
+--- original cell 15 ---
+generated 1000 predictions (expected: every official test ID, doc 6.4)
+submission: /kaggle/working/submission_legal_transformer_random_moredata.zip  (upload to Codabench ONLY if this split wins)
+zip contents: ['prediction.json']
+
+==============================================================================
+SUMMARY -- Legal-Transformer (Decoder-Only, RoPE, KV-Cache) / split=random
+==============================================================================
+trained split       : random_90_10
+parameters          : 271,180,672
+corpus              : 93820 docs, by source {'acts': 18820, 'high_courts': 25000, 'supreme_court': 25000, 'tribunals': 25000}
+local bertscore_f1   : 0.8307
+selected checkpoint : update 5900 (val_loss=1.8920, ppl=6.632869672661509)
+selected decoding   : greedy
+test coverage       : 1000 / 1000
+
+files under /kaggle/working:
+  - /kaggle/working/legal_transformer_random_moredata_best_random_90_10.pt
+  - /kaggle/working/tokenizer_legal_transformer_random_moredata_random_90_10.json
+  - /kaggle/working/score_legal_transformer_random_moredata.json
+  - /kaggle/working/prediction.json
+  - /kaggle/working/submission_legal_transformer_random_moredata.zip
+
+RESUME LATER: upload legal_transformer_random_moredata_best_random_90_10.pt + tokenizer_legal_transformer_random_moredata_random_90_10.json together as a Kaggle Dataset, attach it as input to a fresh copy of this notebook, and set Settings.RESUME_CHECKPOINT_PATH / Settings.RESUME_TOKENIZER_PATH to skip straight to decoding/checkpoint-quality experimentation next time (see CELL_SETTINGS's comment).
+
+This notebook covers ONE split. Run the 2 sibling Transformer split-notebooks, compare scores, keep the winner. This is 1 of the >=4 required substantially different architectures (doc 7.3).

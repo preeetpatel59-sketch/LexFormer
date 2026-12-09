@@ -1,0 +1,499 @@
+--- original cell 3 ---
+Writing arch_legal_transformer.py
+
+--- original cell 4 ---
+Writing ner_core.py
+
+--- original cell 5 ---
+Writing ner_peft.py
+
+--- original cell 6 ---
+Writing ner_decode.py
+
+--- original cell 7 ---
+Writing ner_opt.py
+
+--- original cell 9 ---
+device: cuda | GPUs: 2
+
+--- original cell 9 ---
+  downloaded fold1-text.json -> /kaggle/working/phase2_data/Phase_2_LNER/Train/fold1-text.json
+
+--- original cell 9 ---
+  downloaded fold1-gold.json -> /kaggle/working/phase2_data/Phase_2_LNER/Train/fold1-gold.json
+
+--- original cell 9 ---
+  downloaded fold2-text.json -> /kaggle/working/phase2_data/Phase_2_LNER/Train/fold2-text.json
+
+--- original cell 9 ---
+  downloaded fold2-gold.json -> /kaggle/working/phase2_data/Phase_2_LNER/Train/fold2-gold.json
+
+--- original cell 9 ---
+  downloaded labels.txt -> /kaggle/working/phase2_data/Phase_2_LNER/Train/labels.txt
+
+--- original cell 9 ---
+  downloaded fold3-text.json -> /kaggle/working/phase2_data/Phase_2_LNER/Test/fold3-text.json
+70 labelled docs, test docs: 35
+label      entities   in docs
+APP            407     63/70
+RESP           381     63/70
+A.COUNSEL      195     49/70
+R.COUNSEL      184     47/70
+JUDGE          245     66/70
+WIT            187     12/70
+AUTH          1003     43/70
+COURT         1013     66/70
+STAT          1260     65/70
+PREC          1183     66/70
+DATE          1575     70/70
+CASENO         760     65/70
+
+ORACLE: if the word tagger were perfect, strict macro-F1 would be 0.9944  (upper bound set by the word segmentation)
+labels the segmentation cannot reproduce exactly: {'APP': 0.985, 'RESP': 0.995, 'AUTH': 0.991, 'COURT': 0.982, 'STAT': 0.984, 'PREC': 0.995}
+
+document-level split: 56 train docs / 14 hold-out docs; hold-out entities per label: {'COURT': 219, 'CASENO': 173, 'APP': 121, 'RESP': 78, 'STAT': 256, 'DATE': 329, 'AUTH': 209, 'JUDGE': 50, 'PREC': 295, 'A.COUNSEL': 45, 'R.COUNSEL': 48, 'WIT': 58}
+
+--- original cell 11 ---
+backbone: 271.2M parameters, d_model 896, max_len 640 | tokenizer vocab 12000
+training config: {'epochs': 20, 'W': 512, 'stride': 256, 'bs': 8, 'accum': 2, 'double': False, 'rare_dup': 2, 'class_power': 0.5, 'patience': 0, 'wd': 0.01, 'seed': 42, 'eval_from': 2, 'bs_state': {'bs': 8}, 'pad_id': 0, 'sep_id': 1, 'amp': True, 'label_smooth': 0.05}
+encoded 70 docs, 505,231 tokens, 449,428 words in 2s
+tokenizer: {'tokens_per_char': 0.22789064480211588, 'chars_per_token': 4.388069553571755}
+encoded 35 docs, 269,294 tokens, 239,512 words in 1s
+
+--- original cell 14 ---
+[lorma_lt_best_r32_ctx] trainable 15,719,961 of 286,900,633 parameters
+windows/epoch 3278, optimizer steps/epoch 204, total 4080, micro-batch 8 x accum 2
+
+--- original cell 14 ---
+epoch 1  train_ce 0.7198  secs 265.5017  | this run: epoch 1/20, ETA 1h24m  [overall 1% | elapsed 0h04m | ETA 6h33m]
+
+--- original cell 14 ---
+epoch 2  train_ce 0.4340  secs 269.3240  val_macro_F1 0.5280  val_micro_F1 0.6121  | this run: epoch 2/20, ETA 1h27m  [overall 2% | elapsed 0h09m | ETA 6h49m]
+
+--- original cell 14 ---
+epoch 3  train_ce 0.4134  secs 268.0038  val_macro_F1 0.5199  val_micro_F1 0.5963  | this run: epoch 3/20, ETA 1h22m  [overall 3% | elapsed 0h14m | ETA 6h50m]
+
+--- original cell 14 ---
+epoch 4  train_ce 0.4045  secs 268.3179  val_macro_F1 0.5216  val_micro_F1 0.6135  | this run: epoch 4/20, ETA 1h17m  [overall 4% | elapsed 0h18m | ETA 6h48m]
+
+--- original cell 14 ---
+epoch 5  train_ce 0.4015  secs 268.4463  val_macro_F1 0.5439  val_micro_F1 0.6174  | this run: epoch 5/20, ETA 1h12m  [overall 6% | elapsed 0h23m | ETA 6h45m]
+
+--- original cell 14 ---
+epoch 6  train_ce 0.3976  secs 268.3956  val_macro_F1 0.5466  val_micro_F1 0.6319  | this run: epoch 6/20, ETA 1h08m  [overall 7% | elapsed 0h28m | ETA 6h42m]
+
+--- original cell 14 ---
+epoch 7  train_ce 0.3952  secs 271.0251  val_macro_F1 0.5475  val_micro_F1 0.6205  | this run: epoch 7/20, ETA 1h03m  [overall 8% | elapsed 0h33m | ETA 6h38m]
+  [saved resumable checkpoint after epoch 7]
+
+--- original cell 14 ---
+epoch 8  train_ce 0.3935  secs 268.1243  val_macro_F1 0.5327  val_micro_F1 0.6078  | this run: epoch 8/20, ETA 0h58m  [overall 9% | elapsed 0h38m | ETA 6h34m]
+
+--- original cell 14 ---
+epoch 9  train_ce 0.3918  secs 269.2211  val_macro_F1 0.5540  val_micro_F1 0.6294  | this run: epoch 9/20, ETA 0h53m  [overall 10% | elapsed 0h43m | ETA 6h30m]
+
+--- original cell 14 ---
+epoch 10  train_ce 0.3907  secs 267.6684  val_macro_F1 0.5366  val_micro_F1 0.6189  | this run: epoch 10/20, ETA 0h48m  [overall 11% | elapsed 0h48m | ETA 6h25m]
+
+--- original cell 14 ---
+epoch 11  train_ce 0.3897  secs 268.0161  val_macro_F1 0.5569  val_micro_F1 0.6318  | this run: epoch 11/20, ETA 0h43m  [overall 12% | elapsed 0h53m | ETA 6h21m]
+
+--- original cell 14 ---
+epoch 12  train_ce 0.3890  secs 268.9021  val_macro_F1 0.5457  val_micro_F1 0.6332  | this run: epoch 12/20, ETA 0h38m  [overall 13% | elapsed 0h57m | ETA 6h16m]
+
+--- original cell 14 ---
+epoch 13  train_ce 0.3878  secs 266.6922  val_macro_F1 0.5562  val_micro_F1 0.6316  | this run: epoch 13/20, ETA 0h33m  [overall 14% | elapsed 1h02m | ETA 6h11m]
+
+--- original cell 14 ---
+epoch 14  train_ce 0.3871  secs 267.9001  val_macro_F1 0.5531  val_micro_F1 0.6278  | this run: epoch 14/20, ETA 0h29m  [overall 16% | elapsed 1h07m | ETA 6h06m]
+  [saved resumable checkpoint after epoch 14]
+
+--- original cell 14 ---
+epoch 15  train_ce 0.3870  secs 270.1857  val_macro_F1 0.5518  val_micro_F1 0.6249  | this run: epoch 15/20, ETA 0h24m  [overall 17% | elapsed 1h12m | ETA 6h02m]
+
+--- original cell 14 ---
+epoch 16  train_ce 0.3861  secs 268.1004  val_macro_F1 0.5477  val_micro_F1 0.6307  | this run: epoch 16/20, ETA 0h19m  [overall 18% | elapsed 1h17m | ETA 5h57m]
+
+--- original cell 14 ---
+epoch 17  train_ce 0.3861  secs 267.9534  val_macro_F1 0.5465  val_micro_F1 0.6394  | this run: epoch 17/20, ETA 0h14m  [overall 19% | elapsed 1h22m | ETA 5h52m]
+
+--- original cell 14 ---
+epoch 18  train_ce 0.3859  secs 267.8083  val_macro_F1 0.5485  val_micro_F1 0.6342  | this run: epoch 18/20, ETA 0h09m  [overall 20% | elapsed 1h27m | ETA 5h48m]
+
+--- original cell 14 ---
+epoch 19  train_ce 0.3861  secs 267.8113  val_macro_F1 0.5466  val_micro_F1 0.6347  | this run: epoch 19/20, ETA 0h04m  [overall 21% | elapsed 1h31m | ETA 5h43m]
+
+--- original cell 14 ---
+epoch 20  train_ce 0.3857  secs 269.3608  val_macro_F1 0.5433  val_micro_F1 0.6315  | this run: epoch 20/20, ETA 0h00m  [overall 22% | elapsed 1h36m | ETA 5h38m]
+[lorma_lt_best_r32_ctx] HOLD-OUT with BEST weights (epoch 11) strict macro-F1 0.5523  (P 0.5730  R 0.5434)  micro-F1 0.6263
+   APP        F1 0.213  P 0.299  R 0.165   tp   20 fp   47 fn  101
+   RESP       F1 0.213  P 0.295  R 0.167   tp   13 fp   31 fn   65
+   A.COUNSEL  F1 0.627  P 0.684  R 0.578   tp   26 fp   12 fn   19
+   R.COUNSEL  F1 0.731  P 0.679  R 0.792   tp   38 fp   18 fn   10
+   JUDGE      F1 0.545  P 0.632  R 0.480   tp   24 fp   14 fn   26
+   WIT        F1 0.252  P 0.246  R 0.259   tp   15 fp   46 fn   43
+   AUTH       F1 0.437  P 0.510  R 0.383   tp   80 fp   77 fn  129
+   COURT      F1 0.848  P 0.807  R 0.895   tp  196 fp   47 fn   23
+   STAT       F1 0.746  P 0.753  R 0.738   tp  189 fp   62 fn   67
+   PREC       F1 0.355  P 0.326  R 0.390   tp  115 fp  238 fn  180
+   DATE       F1 0.979  P 0.982  R 0.976   tp  321 fp    6 fn    8
+   CASENO     F1 0.682  P 0.665  R 0.699   tp  121 fp   61 fn   52
+[lorma_lt_best_r32_ctx] HOLD-OUT with FINAL weights strict macro-F1 0.5468  (P 0.5790  R 0.5331)  micro-F1 0.6332
+   APP        F1 0.211  P 0.322  R 0.157   tp   19 fp   40 fn  102
+   RESP       F1 0.232  P 0.382  R 0.167   tp   13 fp   21 fn   65
+   A.COUNSEL  F1 0.571  P 0.615  R 0.533   tp   24 fp   15 fn   21
+   R.COUNSEL  F1 0.697  P 0.623  R 0.792   tp   38 fp   23 fn   10
+   JUDGE      F1 0.512  P 0.611  R 0.440   tp   22 fp   14 fn   28
+   WIT        F1 0.252  P 0.264  R 0.241   tp   14 fp   39 fn   44
+   AUTH       F1 0.452  P 0.525  R 0.397   tp   83 fp   75 fn  126
+   COURT      F1 0.852  P 0.805  R 0.904   tp  198 fp   48 fn   21
+   STAT       F1 0.764  P 0.783  R 0.746   tp  191 fp   53 fn   65
+   PREC       F1 0.342  P 0.329  R 0.356   tp  105 fp  214 fn  190
+   DATE       F1 0.982  P 0.982  R 0.982   tp  323 fp    6 fn    6
+   CASENO     F1 0.694  P 0.707  R 0.682   tp  118 fp   49 fn   55
+[lorma_lt_best_r32_ctx] HOLD-OUT with AVG weights strict macro-F1 0.5462  (P 0.5774  R 0.5335)  micro-F1 0.6345
+   APP        F1 0.198  P 0.295  R 0.149   tp   18 fp   43 fn  103
+   RESP       F1 0.234  P 0.394  R 0.167   tp   13 fp   20 fn   65
+   A.COUNSEL  F1 0.571  P 0.615  R 0.533   tp   24 fp   15 fn   21
+   R.COUNSEL  F1 0.697  P 0.623  R 0.792   tp   38 fp   23 fn   10
+   JUDGE      F1 0.512  P 0.611  R 0.440   tp   22 fp   14 fn   28
+   WIT        F1 0.239  P 0.255  R 0.224   tp   13 fp   38 fn   45
+   AUTH       F1 0.458  P 0.532  R 0.402   tp   84 fp   74 fn  125
+   COURT      F1 0.850  P 0.802  R 0.904   tp  198 fp   49 fn   21
+   STAT       F1 0.766  P 0.784  R 0.750   tp  192 fp   53 fn   64
+   PREC       F1 0.349  P 0.336  R 0.363   tp  107 fp  211 fn  188
+   DATE       F1 0.979  P 0.979  R 0.979   tp  322 fp    7 fn    7
+   CASENO     F1 0.701  P 0.703  R 0.699   tp  121 fp   51 fn   52
+== r32_ctx: hold-out macro-F1  best 0.5523 | final 0.5468 | avg 0.5462
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__viterbi_submission.zip: 35 docs, 3988 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__ob-0.5_submission.zip: 35 docs, 4110 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__ob-1.0_submission.zip: 35 docs, 4228 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__ob-1.5_submission.zip: 35 docs, 4353 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__topk2_submission.zip: 35 docs, 3979 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_best__topp0.9_submission.zip: 35 docs, 3988 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__viterbi_submission.zip: 35 docs, 3945 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__ob-0.5_submission.zip: 35 docs, 4036 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__ob-1.0_submission.zip: 35 docs, 4141 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__ob-1.5_submission.zip: 35 docs, 4235 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__topk2_submission.zip: 35 docs, 3913 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_final__topp0.9_submission.zip: 35 docs, 3945 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__viterbi_submission.zip: 35 docs, 3970 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__ob-0.5_submission.zip: 35 docs, 4072 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__ob-1.0_submission.zip: 35 docs, 4166 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__ob-1.5_submission.zip: 35 docs, 4250 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__topk2_submission.zip: 35 docs, 3939 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx__dev_avg__topp0.9_submission.zip: 35 docs, 3970 entities
+
+[lorma_lt_best_r32_ctx] submissions written (hold-out score = the dev model with the same weights and decoding, 14 documents -> +-0.03 noise):
+   0.5653  lorma_lt_best_r32_ctx__dev_best__ob-1.5_submission.zip
+   0.5593  lorma_lt_best_r32_ctx__dev_best__ob-1.0_submission.zip
+   0.5593  lorma_lt_best_r32_ctx__dev_avg__ob-1.5_submission.zip
+   0.5551  lorma_lt_best_r32_ctx__dev_best__ob-0.5_submission.zip
+   0.5547  lorma_lt_best_r32_ctx__dev_best__topk2_submission.zip
+   0.5544  lorma_lt_best_r32_ctx__dev_final__ob-1.5_submission.zip
+   0.5524  lorma_lt_best_r32_ctx__dev_avg__ob-0.5_submission.zip
+   0.5523  lorma_lt_best_r32_ctx__dev_best__viterbi_submission.zip
+[lorma_lt_best_r32_ctx0] trainable 15,719,961 of 286,900,633 parameters
+windows/epoch 2604, optimizer steps/epoch 162, total 3240, micro-batch 8 x accum 2
+
+--- original cell 14 ---
+epoch 1  train_ce 0.7375  secs 210.6769  | this run: epoch 1/20, ETA 1h06m  [overall 23% | elapsed 2h00m | ETA 6h36m]
+
+--- original cell 14 ---
+epoch 2  train_ce 0.4366  secs 215.5832  val_macro_F1 0.5105  val_micro_F1 0.6037  | this run: epoch 2/20, ETA 1h10m  [overall 24% | elapsed 2h04m | ETA 6h24m]
+
+--- original cell 14 ---
+epoch 3  train_ce 0.4157  secs 214.5084  val_macro_F1 0.5043  val_micro_F1 0.6031  | this run: epoch 3/20, ETA 1h05m  [overall 26% | elapsed 2h08m | ETA 6h13m]
+
+--- original cell 14 ---
+epoch 4  train_ce 0.4057  secs 214.0545  val_macro_F1 0.5586  val_micro_F1 0.6246  | this run: epoch 4/20, ETA 1h01m  [overall 27% | elapsed 2h12m | ETA 6h03m]
+
+--- original cell 14 ---
+epoch 5  train_ce 0.4009  secs 214.4915  val_macro_F1 0.5479  val_micro_F1 0.6316  | this run: epoch 5/20, ETA 0h57m  [overall 28% | elapsed 2h16m | ETA 5h53m]
+
+--- original cell 14 ---
+epoch 7  train_ce 0.3960  secs 215.3094  val_macro_F1 0.5693  val_micro_F1 0.6362  | this run: epoch 7/20, ETA 0h50m  [overall 30% | elapsed 2h23m | ETA 5h35m]
+
+--- original cell 14 ---
+epoch 8  train_ce 0.3939  secs 216.1959  val_macro_F1 0.5408  val_micro_F1 0.6213  | this run: epoch 8/20, ETA 0h46m  [overall 31% | elapsed 2h27m | ETA 5h26m]
+  [saved resumable checkpoint after epoch 8]
+
+--- original cell 14 ---
+epoch 9  train_ce 0.3921  secs 213.7195  val_macro_F1 0.5528  val_micro_F1 0.6249  | this run: epoch 9/20, ETA 0h42m  [overall 32% | elapsed 2h31m | ETA 5h18m]
+
+--- original cell 14 ---
+epoch 10  train_ce 0.3909  secs 214.4192  val_macro_F1 0.5502  val_micro_F1 0.6286  | this run: epoch 10/20, ETA 0h38m  [overall 33% | elapsed 2h35m | ETA 5h10m]
+
+--- original cell 14 ---
+epoch 11  train_ce 0.3898  secs 216.1587  val_macro_F1 0.5327  val_micro_F1 0.6085  | this run: epoch 11/20, ETA 0h34m  [overall 34% | elapsed 2h39m | ETA 5h03m]
+
+--- original cell 14 ---
+epoch 12  train_ce 0.3891  secs 214.0954  val_macro_F1 0.5313  val_micro_F1 0.6259  | this run: epoch 12/20, ETA 0h30m  [overall 36% | elapsed 2h43m | ETA 4h55m]
+
+--- original cell 14 ---
+epoch 13  train_ce 0.3886  secs 214.8960  val_macro_F1 0.5516  val_micro_F1 0.6235  | this run: epoch 13/20, ETA 0h27m  [overall 37% | elapsed 2h47m | ETA 4h48m]
+
+--- original cell 14 ---
+epoch 14  train_ce 0.3879  secs 216.2721  val_macro_F1 0.5218  val_micro_F1 0.6055  | this run: epoch 14/20, ETA 0h23m  [overall 38% | elapsed 2h50m | ETA 4h41m]
+
+--- original cell 14 ---
+epoch 15  train_ce 0.3872  secs 214.7492  val_macro_F1 0.5588  val_micro_F1 0.6393  | this run: epoch 15/20, ETA 0h19m  [overall 39% | elapsed 2h54m | ETA 4h34m]
+
+--- original cell 14 ---
+epoch 16  train_ce 0.3867  secs 214.4220  val_macro_F1 0.5503  val_micro_F1 0.6260  | this run: epoch 16/20, ETA 0h15m  [overall 40% | elapsed 2h58m | ETA 4h27m]
+  [saved resumable checkpoint after epoch 16]
+
+--- original cell 14 ---
+epoch 17  train_ce 0.3867  secs 214.5226  val_macro_F1 0.5438  val_micro_F1 0.6335  | this run: epoch 17/20, ETA 0h11m  [overall 41% | elapsed 3h02m | ETA 4h21m]
+
+--- original cell 14 ---
+epoch 18  train_ce 0.3865  secs 215.4511  val_macro_F1 0.5482  val_micro_F1 0.6273  | this run: epoch 18/20, ETA 0h07m  [overall 42% | elapsed 3h06m | ETA 4h15m]
+
+--- original cell 14 ---
+epoch 19  train_ce 0.3866  secs 214.4712  val_macro_F1 0.5523  val_micro_F1 0.6343  | this run: epoch 19/20, ETA 0h03m  [overall 43% | elapsed 3h10m | ETA 4h08m]
+
+--- original cell 14 ---
+epoch 20  train_ce 0.3866  secs 214.7654  val_macro_F1 0.5401  val_micro_F1 0.6252  | this run: epoch 20/20, ETA 0h00m  [overall 44% | elapsed 3h14m | ETA 4h02m]
+[lorma_lt_best_r32_ctx0] HOLD-OUT with BEST weights (epoch 7) strict macro-F1 0.5691  (P 0.5709  R 0.5790)  micro-F1 0.6354
+   APP        F1 0.240  P 0.304  R 0.198   tp   24 fp   55 fn   97
+   RESP       F1 0.211  P 0.194  R 0.231   tp   18 fp   75 fn   60
+   A.COUNSEL  F1 0.623  P 0.750  R 0.533   tp   24 fp    8 fn   21
+   R.COUNSEL  F1 0.723  P 0.606  R 0.896   tp   43 fp   28 fn    5
+   JUDGE      F1 0.674  P 0.711  R 0.640   tp   32 fp   13 fn   18
+   WIT        F1 0.274  P 0.271  R 0.276   tp   16 fp   43 fn   42
+   AUTH       F1 0.440  P 0.486  R 0.402   tp   84 fp   89 fn  125
+   COURT      F1 0.837  P 0.798  R 0.881   tp  193 fp   49 fn   26
+   STAT       F1 0.774  P 0.746  R 0.805   tp  206 fp   70 fn   50
+   PREC       F1 0.399  P 0.386  R 0.414   tp  122 fp  194 fn  173
+   DATE       F1 0.970  P 0.961  R 0.979   tp  322 fp   13 fn    7
+   CASENO     F1 0.665  P 0.638  R 0.694   tp  120 fp   68 fn   53
+[lorma_lt_best_r32_ctx0] HOLD-OUT with FINAL weights strict macro-F1 0.5418  (P 0.5734  R 0.5265)  micro-F1 0.6255
+   APP        F1 0.226  P 0.323  R 0.174   tp   21 fp   44 fn  100
+   RESP       F1 0.198  P 0.333  R 0.141   tp   11 fp   22 fn   67
+   A.COUNSEL  F1 0.609  P 0.596  R 0.622   tp   28 fp   19 fn   17
+   R.COUNSEL  F1 0.692  P 0.643  R 0.750   tp   36 fp   20 fn   12
+   JUDGE      F1 0.506  P 0.595  R 0.440   tp   22 fp   15 fn   28
+   WIT        F1 0.291  P 0.288  R 0.293   tp   17 fp   42 fn   41
+   AUTH       F1 0.465  P 0.569  R 0.392   tp   82 fp   62 fn  127
+   COURT      F1 0.825  P 0.791  R 0.863   tp  189 fp   50 fn   30
+   STAT       F1 0.737  P 0.757  R 0.719   tp  184 fp   59 fn   72
+   PREC       F1 0.340  P 0.364  R 0.319   tp   94 fp  164 fn  201
+   DATE       F1 0.976  P 0.982  R 0.970   tp  319 fp    6 fn   10
+   CASENO     F1 0.638  P 0.640  R 0.636   tp  110 fp   62 fn   63
+[lorma_lt_best_r32_ctx0] HOLD-OUT with AVG weights strict macro-F1 0.5470  (P 0.5762  R 0.5348)  micro-F1 0.6309
+   APP        F1 0.227  P 0.328  R 0.174   tp   21 fp   43 fn  100
+   RESP       F1 0.204  P 0.367  R 0.141   tp   11 fp   19 fn   67
+   A.COUNSEL  F1 0.609  P 0.596  R 0.622   tp   28 fp   19 fn   17
+   R.COUNSEL  F1 0.692  P 0.643  R 0.750   tp   36 fp   20 fn   12
+   JUDGE      F1 0.511  P 0.575  R 0.460   tp   23 fp   17 fn   27
+   WIT        F1 0.305  P 0.300  R 0.310   tp   18 fp   42 fn   40
+   AUTH       F1 0.471  P 0.568  R 0.402   tp   84 fp   64 fn  125
+   COURT      F1 0.818  P 0.778  R 0.863   tp  189 fp   54 fn   30
+   STAT       F1 0.739  P 0.748  R 0.730   tp  187 fp   63 fn   69
+   PREC       F1 0.358  P 0.379  R 0.339   tp  100 fp  164 fn  195
+   DATE       F1 0.979  P 0.985  R 0.973   tp  320 fp    5 fn    9
+   CASENO     F1 0.651  P 0.649  R 0.653   tp  113 fp   61 fn   60
+== r32_ctx0: hold-out macro-F1  best 0.5691 | final 0.5418 | avg 0.5470
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__viterbi_submission.zip: 35 docs, 4280 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__ob-0.5_submission.zip: 35 docs, 4412 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__ob-1.0_submission.zip: 35 docs, 4559 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__ob-1.5_submission.zip: 35 docs, 4718 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__topk2_submission.zip: 35 docs, 4264 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_best__topp0.9_submission.zip: 35 docs, 4280 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__viterbi_submission.zip: 35 docs, 3903 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__ob-0.5_submission.zip: 35 docs, 3996 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__ob-1.0_submission.zip: 35 docs, 4070 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__ob-1.5_submission.zip: 35 docs, 4160 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__topk2_submission.zip: 35 docs, 3875 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_final__topp0.9_submission.zip: 35 docs, 3903 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__viterbi_submission.zip: 35 docs, 3953 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__ob-0.5_submission.zip: 35 docs, 4044 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__ob-1.0_submission.zip: 35 docs, 4120 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__ob-1.5_submission.zip: 35 docs, 4201 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__topk2_submission.zip: 35 docs, 3915 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__dev_avg__topp0.9_submission.zip: 35 docs, 3953 entities
+
+[lorma_lt_best_r32_ctx0] submissions written (hold-out score = the dev model with the same weights and decoding, 14 documents -> +-0.03 noise):
+   0.5739  lorma_lt_best_r32_ctx0__dev_best__ob-0.5_submission.zip
+   0.5710  lorma_lt_best_r32_ctx0__dev_best__ob-1.0_submission.zip
+   0.5710  lorma_lt_best_r32_ctx0__dev_best__ob-1.5_submission.zip
+   0.5706  lorma_lt_best_r32_ctx0__dev_best__topk2_submission.zip
+   0.5691  lorma_lt_best_r32_ctx0__dev_best__viterbi_submission.zip
+   0.5691  lorma_lt_best_r32_ctx0__dev_best__topp0.9_submission.zip
+   0.5550  lorma_lt_best_r32_ctx0__dev_avg__ob-1.0_submission.zip
+   0.5539  lorma_lt_best_r32_ctx0__dev_avg__ob-0.5_submission.zip
+variants retrained on all 70 documents: ['r32_ctx0']
+windows/epoch 3357, optimizer steps/epoch 209, total 4180, micro-batch 8 x accum 2
+
+--- original cell 14 ---
+epoch 1  train_ce 0.7048  secs 275.2588  | this run: epoch 1/20, ETA 1h27m  [overall 46% | elapsed 3h34m | ETA 4h13m]
+
+--- original cell 14 ---
+epoch 2  train_ce 0.4295  secs 275.6070  | this run: epoch 2/20, ETA 1h22m  [overall 47% | elapsed 3h38m | ETA 4h04m]
+
+--- original cell 14 ---
+epoch 3  train_ce 0.4085  secs 276.2333  | this run: epoch 3/20, ETA 1h18m  [overall 49% | elapsed 3h43m | ETA 3h56m]
+
+--- original cell 14 ---
+epoch 4  train_ce 0.4000  secs 276.7788  | this run: epoch 4/20, ETA 1h13m  [overall 50% | elapsed 3h48m | ETA 3h48m]
+
+--- original cell 14 ---
+epoch 5  train_ce 0.3952  secs 275.5927  | this run: epoch 5/20, ETA 1h08m  [overall 51% | elapsed 3h52m | ETA 3h40m]
+
+--- original cell 14 ---
+epoch 6  train_ce 0.3924  secs 274.0854  | this run: epoch 6/20, ETA 1h03m  [overall 53% | elapsed 3h57m | ETA 3h32m]
+
+--- original cell 14 ---
+epoch 7  train_ce 0.3896  secs 273.6089  | this run: epoch 7/20, ETA 0h59m  [overall 54% | elapsed 4h01m | ETA 3h24m]
+  [saved resumable checkpoint after epoch 7]
+
+--- original cell 14 ---
+epoch 8  train_ce 0.3880  secs 274.4249  | this run: epoch 8/20, ETA 0h54m  [overall 56% | elapsed 4h09m | ETA 3h19m]
+
+--- original cell 14 ---
+epoch 9  train_ce 0.3867  secs 274.5076  | this run: epoch 9/20, ETA 0h50m  [overall 57% | elapsed 4h14m | ETA 3h12m]
+
+--- original cell 14 ---
+epoch 10  train_ce 0.3853  secs 275.7164  | this run: epoch 10/20, ETA 0h45m  [overall 58% | elapsed 4h18m | ETA 3h04m]
+
+--- original cell 14 ---
+epoch 11  train_ce 0.3844  secs 274.5338  | this run: epoch 11/20, ETA 0h41m  [overall 60% | elapsed 4h23m | ETA 2h57m]
+
+--- original cell 14 ---
+epoch 12  train_ce 0.3833  secs 273.2304  | this run: epoch 12/20, ETA 0h36m  [overall 61% | elapsed 4h27m | ETA 2h50m]
+
+--- original cell 14 ---
+epoch 13  train_ce 0.3823  secs 272.5617  | this run: epoch 13/20, ETA 0h31m  [overall 62% | elapsed 4h32m | ETA 2h43m]
+
+--- original cell 14 ---
+epoch 14  train_ce 0.3818  secs 274.7009  | this run: epoch 14/20, ETA 0h27m  [overall 64% | elapsed 4h37m | ETA 2h36m]
+  [saved resumable checkpoint after epoch 14]
+
+--- original cell 14 ---
+epoch 15  train_ce 0.3811  secs 272.5274  | this run: epoch 15/20, ETA 0h22m  [overall 65% | elapsed 4h41m | ETA 2h29m]
+
+--- original cell 14 ---
+epoch 16  train_ce 0.3807  secs 273.2213  | this run: epoch 16/20, ETA 0h18m  [overall 67% | elapsed 4h46m | ETA 2h23m]
+
+--- original cell 14 ---
+epoch 18  train_ce 0.3805  secs 273.6357  | this run: epoch 18/20, ETA 0h09m  [overall 69% | elapsed 4h55m | ETA 2h09m]
+
+--- original cell 14 ---
+epoch 1  train_ce 0.7144  secs 273.4719  | this run: epoch 1/20, ETA 1h26m  [overall 74% | elapsed 5h15m | ETA 1h53m]
+
+--- original cell 14 ---
+epoch 2  train_ce 0.4295  secs 275.0557  | this run: epoch 2/20, ETA 1h22m  [overall 75% | elapsed 5h20m | ETA 1h46m]
+
+--- original cell 14 ---
+epoch 3  train_ce 0.4088  secs 276.5397  | this run: epoch 3/20, ETA 1h18m  [overall 76% | elapsed 5h25m | ETA 1h40m]
+
+--- original cell 14 ---
+epoch 4  train_ce 0.3993  secs 273.7992  | this run: epoch 4/20, ETA 1h13m  [overall 78% | elapsed 5h29m | ETA 1h34m]
+
+--- original cell 14 ---
+epoch 6  train_ce 0.3920  secs 272.2727  | this run: epoch 6/20, ETA 1h03m  [overall 81% | elapsed 5h38m | ETA 1h21m]
+
+--- original cell 14 ---
+  [saved resumable checkpoint after epoch 7]
+
+--- original cell 14 ---
+epoch 8  train_ce 0.3877  secs 273.7940  | this run: epoch 8/20, ETA 0h54m  [overall 83% | elapsed 5h51m | ETA 1h10m]
+
+--- original cell 14 ---
+epoch 9  train_ce 0.3864  secs 273.6849  | this run: epoch 9/20, ETA 0h50m  [overall 85% | elapsed 5h55m | ETA 1h04m]
+
+--- original cell 14 ---
+epoch 10  train_ce 0.3851  secs 274.9819  | this run: epoch 10/20, ETA 0h45m  [overall 86% | elapsed 6h00m | ETA 0h58m]
+
+--- original cell 14 ---
+epoch 11  train_ce 0.3841  secs 275.6900  | this run: epoch 11/20, ETA 0h41m  [overall 88% | elapsed 6h05m | ETA 0h52m]
+
+--- original cell 14 ---
+epoch 12  train_ce 0.3831  secs 276.7080  | this run: epoch 12/20, ETA 0h36m  [overall 89% | elapsed 6h09m | ETA 0h46m]
+
+--- original cell 14 ---
+epoch 15  train_ce 0.3814  secs 276.1912  | this run: epoch 15/20, ETA 0h23m  [overall 93% | elapsed 6h23m | ETA 0h28m]
+
+--- original cell 14 ---
+epoch 16  train_ce 0.3808  secs 274.9670  | this run: epoch 16/20, ETA 0h18m  [overall 94% | elapsed 6h28m | ETA 0h22m]
+
+--- original cell 14 ---
+epoch 17  train_ce 0.3807  secs 274.5891  | this run: epoch 17/20, ETA 0h13m  [overall 96% | elapsed 6h32m | ETA 0h17m]
+
+--- original cell 14 ---
+epoch 18  train_ce 0.3805  secs 274.3665  | this run: epoch 18/20, ETA 0h09m  [overall 97% | elapsed 6h37m | ETA 0h11m]
+
+--- original cell 14 ---
+epoch 19  train_ce 0.3805  secs 275.4764  | this run: epoch 19/20, ETA 0h04m  [overall 99% | elapsed 6h41m | ETA 0h05m]
+
+--- original cell 14 ---
+epoch 20  train_ce 0.3804  secs 275.6815  | this run: epoch 20/20, ETA 0h00m  [overall 100% | elapsed 6h46m | ETA 0h00m]
+[s2:lorma_lt_best_r32_ctx0:1] done in 101.9 min
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__viterbi_submission.zip: 35 docs, 4003 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__ob-0.5_submission.zip: 35 docs, 4242 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__ob-1.0_submission.zip: 35 docs, 4467 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__ob-1.5_submission.zip: 35 docs, 4655 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__topk2_submission.zip: 35 docs, 3997 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_best__topp0.9_submission.zip: 35 docs, 4003 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__viterbi_submission.zip: 35 docs, 4032 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__ob-0.5_submission.zip: 35 docs, 4202 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__ob-1.0_submission.zip: 35 docs, 4331 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__ob-1.5_submission.zip: 35 docs, 4437 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__topk2_submission.zip: 35 docs, 4018 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_final__topp0.9_submission.zip: 35 docs, 4032 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__viterbi_submission.zip: 35 docs, 4040 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__ob-0.5_submission.zip: 35 docs, 4205 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__ob-1.0_submission.zip: 35 docs, 4340 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__ob-1.5_submission.zip: 35 docs, 4457 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__topk2_submission.zip: 35 docs, 4026 entities
+wrote /kaggle/working/submissions/lorma_lt_best_r32_ctx0__full_avg__topp0.9_submission.zip: 35 docs, 4040 entities
+
+[lorma_lt_best_r32_ctx0] submissions written (hold-out score = the dev model with the same weights and decoding, 14 documents -> +-0.03 noise):
+   0.5739  lorma_lt_best_r32_ctx0__full_best__ob-0.5_submission.zip
+   0.5710  lorma_lt_best_r32_ctx0__full_best__ob-1.0_submission.zip
+   0.5710  lorma_lt_best_r32_ctx0__full_best__ob-1.5_submission.zip
+   0.5706  lorma_lt_best_r32_ctx0__full_best__topk2_submission.zip
+   0.5691  lorma_lt_best_r32_ctx0__full_best__viterbi_submission.zip
+   0.5691  lorma_lt_best_r32_ctx0__full_best__topp0.9_submission.zip
+   0.5550  lorma_lt_best_r32_ctx0__full_avg__ob-1.0_submission.zip
+   0.5539  lorma_lt_best_r32_ctx0__full_avg__ob-0.5_submission.zip
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__viterbi_submission.zip: 35 docs, 4003 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__ob-0.5_submission.zip: 35 docs, 4242 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__ob-1.0_submission.zip: 35 docs, 4467 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__ob-1.5_submission.zip: 35 docs, 4655 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__topk2_submission.zip: 35 docs, 3997 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_best__topp0.9_submission.zip: 35 docs, 4003 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__viterbi_submission.zip: 35 docs, 4032 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__ob-0.5_submission.zip: 35 docs, 4202 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__ob-1.0_submission.zip: 35 docs, 4331 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__ob-1.5_submission.zip: 35 docs, 4437 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__topk2_submission.zip: 35 docs, 4018 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_final__topp0.9_submission.zip: 35 docs, 4032 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__viterbi_submission.zip: 35 docs, 4040 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__ob-0.5_submission.zip: 35 docs, 4205 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__ob-1.0_submission.zip: 35 docs, 4340 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__ob-1.5_submission.zip: 35 docs, 4457 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__topk2_submission.zip: 35 docs, 4026 entities
+wrote /kaggle/working/submissions/lorma_lt_best_ENSEMBLE__full_avg__topp0.9_submission.zip: 35 docs, 4040 entities
+0.5739  lorma_lt_best_ENSEMBLE__full_best__ob-0.5_submission.zip
+0.5710  lorma_lt_best_ENSEMBLE__full_best__ob-1.0_submission.zip
+0.5710  lorma_lt_best_ENSEMBLE__full_best__ob-1.5_submission.zip
+0.5706  lorma_lt_best_ENSEMBLE__full_best__topk2_submission.zip
+0.5691  lorma_lt_best_ENSEMBLE__full_best__viterbi_submission.zip
+0.5691  lorma_lt_best_ENSEMBLE__full_best__topp0.9_submission.zip
+0.5550  lorma_lt_best_ENSEMBLE__full_avg__ob-1.0_submission.zip
+0.5539  lorma_lt_best_ENSEMBLE__full_avg__ob-0.5_submission.zip
+0.5521  lorma_lt_best_ENSEMBLE__full_avg__ob-1.5_submission.zip
+0.5504  lorma_lt_best_ENSEMBLE__full_avg__topk2_submission.zip
+
+--- original cell 16 ---
+hold-out strict macro-F1                best     final       avg   best ep
+lorma_lt_best_r32_ctx                 0.5523    0.5468    0.5462        11
+lorma_lt_best_r32_ctx0                0.5691    0.5418    0.5470         7
+
+ONE-CLICK DOWNLOAD: /kaggle/working/all_outputs.zip  (submissions, probabilities, reports).
+Submit the files in /kaggle/working/submissions/ - names say what they are: <model>__full_<weights>__<decoding>_submission.zip (full = trained on all 70 docs).
+Send the *_holdout_probs.npz and *_full_test_probs.npz files to the final ensemble notebook.
+
+--- original cell 18 ---
+zipped 137 files -> /kaggle/working/everything_20261010_2246.zip (504.1 MB). Download it from the Output tab.

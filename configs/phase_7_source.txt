@@ -1,0 +1,7 @@
+# Original cell 3
+# 2. model: Phase-1 backbone, fine-tuning method and settings (the only cell that differs between notebooks)
+import arch_legal_transformer as A
+bb = A.load_backbone(pick("legal_transformer*.pt", "*transformer*.pt")); tok = A.load_tokenizer(pick("tokenizer_legal_transformer*.json", "*tokenizer*transformer*.json"))
+pid = tok.pad_id or 0
+NAME, TECH = "p7_lt_lorma", "lorma"
+c = dict(lr=0.0002, epochs=2, hours=4.0, bs=8, chunk=512, kinf=4, ktrain=2, tau=0.05, hard=40, r=16, alpha=32, ar=64, teacher="", beta=0.5, teach=1, seed=0)   # settings: lr, epochs, batch of queries, chunk size / number of chunks per document, softmax temperature, hard negatives per query, LoRMA rank, adapter size, teacher file, distillation weight

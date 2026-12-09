@@ -1,0 +1,74 @@
+# Original cell 1
+AUTO_DOWNLOAD = True   # fetch the Phase-2 files from Hugging Face if they are not attached (needs Internet ON + secret HF_TOKEN)
+SMOKE = False          # True = tiny dry run (6 short docs, 2 epochs): checks that everything runs
+SMOKE_CHARS = 12000
+SEED = 42
+OUT = "/kaggle/working"
+RESUME_FROM = None     # to CONTINUE an earlier session: Add Input -> Notebooks -> <this notebook> and put the mounted folder here, e.g. "/kaggle/input/notebooks/<you>/<notebook>"
+                       # (finished runs are skipped; an interrupted run restarts from its last 30-minute save)
+SAVE_EVERY_MIN = 30    # resumable checkpoint + refreshed all_outputs.zip at least this often. There is NO time limit in this notebook:
+                       # if Kaggle ends the session (12 h cap) everything finished so far is in the output; start a new session with RESUME_FROM
+# ---- data / windows ----------------------------------------------------------------------------------------
+N_VAL_DOCS = 14        # documents held out to compare variants / weights (document-level split, rare labels kept in it)
+WIN_TOKENS = 512       # tokens per window
+STRIDE = 256           # training windows overlap by WIN_TOKENS - STRIDE
+TTA_STRIDES = [256, 192, 320, 128]   # test-time averaging: every document is read with these window strides and the word probabilities averaged
+DOUBLE_PASS = False
+BIDIRECTIONAL = False
+# ---- head / loss ---------------------------------------------------------------------------------------------
+GRU_HIDDEN = 256
+HEAD_DROPOUT = 0.3     # 0.2 before: the models over-fit (train CE 0.005) so more regularisation
+LABEL_SMOOTH = 0.05
+RARE_DUP = 2           # windows with WIT / counsel / APP / RESP are seen twice per epoch (those labels are where recall is lost)
+CLASS_POWER = 0.5
+# ---- optimisation --------------------------------------------------------------------------------------------
+EPOCHS = 20            # every run trains exactly this many epochs (on the real hold-out the best epochs were 6-15; more over-fits). Every run trains all epochs (no early stopping, cosine decay to ~0). Three weight sets are kept: BEST epoch on the hold-out,
+                       # FINAL epoch, and AVG = average of the last SWA_LAST epochs (usually the most stable one)
+SWA_LAST = 4
+PSEUDO = False         # last stage: self-training on the unlabelled test documents (only words the models are >= PSEUDO_THR sure of); the hold-out check is printed
+PSEUDO_THR = 0.9
+PSEUDO_SEEDS = 2
+PATIENCE = 0
+MICRO_BS = 8           # halves itself on out-of-memory (effective batch stays MICRO_BS*ACCUM)
+ACCUM = 2
+EVAL_FROM = 2          # hold-out scored every epoch from this one
+LR_HEAD = 2e-3
+WEIGHT_DECAY = 0.01
+
+NAME = "lorma_lt_best"
+CTX_TOKENS = 128             # header context length (0 = off)
+FULL_SEEDS = [0, 1]          # all-data seeds per retrained variant (~1.8 h each)
+# ---- DEADLINE PROFILE (fits one 12 h Kaggle session, ~320 s/epoch on 2xT4): 2 variants x 30 epochs (~5.4 h) + 1 all-data model (~3.3 h) = ~9 h.
+# Want more? raise FULL_SEEDS / N_FINAL_VARIANTS / PSEUDO and continue in a new session or on another account with RESUME_FROM (finished runs are skipped).
+EPOCHS = 20
+PSEUDO = False               # stage 3: self-training on the (unlabelled) test documents with confident pseudo-labels; checked on the hold-out first
+PSEUDO_THR = 0.9             # a word is learned from only if the ensemble is >= 90 % sure of its tag
+PSEUDO_SEEDS = 2             # all-data pseudo-label models
+N_FINAL_VARIANTS = 1         # best variants (by hold-out) retrained on all 70 documents and ensembled (2 = ensemble of both)
+VARIANTS = [dict(tag="r32_ctx", rank=32, lr=5e-4, ctx=CTX_TOKENS), dict(tag="r32_ctx0", rank=32, lr=5e-4, ctx=0)]   # with / without header context
+# more combinations if you have the time:  dict(tag="r64_ctx", rank=64, lr=3e-4, ctx=CTX_TOKENS), dict(tag="r16_ctx", rank=16, lr=1e-3, ctx=CTX_TOKENS)
+CKPT = "/kaggle/input/datasets/shiva091ty/legal-transformer-final-pt-p2/legal_transformer_random_moredata_best_random_90_10.pt"
+TOK = "/kaggle/input/datasets/shiva091ty/transformer-tokenizer-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json"
+
+# Original cell 10
+def make_cfg(bb, tok):
+    W = min(WIN_TOKENS, (bb.max_len - 1) // 2 if DOUBLE_PASS else bb.max_len)
+    return dict(epochs=EPOCHS, W=W, stride=min(STRIDE, max(1, W // 2)) if W < WIN_TOKENS else STRIDE, bs=MICRO_BS, accum=ACCUM, double=DOUBLE_PASS,
+                rare_dup=RARE_DUP, class_power=CLASS_POWER, patience=PATIENCE, wd=WEIGHT_DECAY, seed=SEED, eval_from=EVAL_FROM, bs_state=dict(bs=MICRO_BS),
+                pad_id=tok.pad_id if tok.pad_id is not None else 0, sep_id=tok.eos_id if tok.eos_id is not None else 1, amp=True, label_smooth=LABEL_SMOOTH)
+
+def head_groups(model, bb_lr, head_lr=None, wd=WEIGHT_DECAY):
+    head = [p for n, p in model.named_parameters() if not n.startswith("bb_model.") and p.requires_grad]
+    bbp = [p for n, p in model.named_parameters() if n.startswith("bb_model.") and p.requires_grad]
+    g = [dict(params=head, lr=head_lr or LR_HEAD, weight_decay=wd)]
+    if bbp: g.append(dict(params=bbp, lr=bb_lr, weight_decay=wd))
+    return g
+
+# Original cell 12
+def make_setup(v):
+    def setup():
+        bb = new_backbone()
+        n = P.apply_linear_wrappers(bb, "lorma", bb.linear_names(), r=v["rank"], alpha=v["rank"])
+        model = C.NERModel(bb, GRU_HIDDEN, dropout=HEAD_DROPOUT, double=DOUBLE_PASS, sep_id=CFG["sep_id"])
+        return model, head_groups(model, v["lr"]), dict(technique="LoRMA", wrapped_linears=n, **v)
+    return setup

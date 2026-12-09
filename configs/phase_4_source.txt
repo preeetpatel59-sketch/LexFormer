@@ -1,0 +1,44 @@
+# Original cell 0
+CKPT = "/kaggle/input/datasets/shiva091ty/legal-transformer-final-pt-p2/legal_transformer_random_moredata_best_random_90_10.pt"
+TOK = "/kaggle/input/datasets/shiva091ty/transformer-tokenizer-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json"
+import os, glob
+def _find(path, pats):
+    if os.path.exists(path):
+        return path
+    for p in pats:
+        h = sorted(x for x in glob.glob("/kaggle/input/**/" + p, recursive=True) if "resume" not in x and "trainable" not in x and os.path.isfile(x))
+        if h:
+            return h[0]
+    return path
+CKPT = _find(CKPT, ['legal_transformer*.pt', '*legal*transformer*.pt', '*final*pt*/*.pt'])
+TOK = _find(TOK, ['tokenizer*legal*.json', 'tokenizer*.json', '*tokenizer*/*.json'])
+print(CKPT)
+print(TOK)
+for _p in (CKPT, TOK):
+    if not os.path.isfile(_p):
+        print("missing:", _p)
+        print([x for x in glob.glob("/kaggle/input/**/*", recursive=True) if os.path.isfile(x)][:80])
+        raise FileNotFoundError(_p)
+OUT = "/kaggle/working"
+NAME = "p4_9_lt_lmadapt_partial"
+HEAD_LR = 1.5e-3
+LR_TOP = 1e-4
+LR_DECAY = 0.92
+TOP_K = 12
+CFG = {'W': 576, 'maxch': 16, 'first': 2, 'k_lo': 4, 'k_hi': 8, 'last_k': 4, 'batch_docs': 16, 'mb': 8, 'epochs': 5, 'class_power': 0.5, 'label_smooth': 0.0, 'tok_mask': 0.05, 'head_dropout': 0.3, 'hid': 384, 'gru': 256, 'warmup': 0.05, 'clip': 1.0, 'wd': 0.01, 'ema': 0.999, 'evals': 20, 'eval_ch': 8, 'max_hours': 11.5, 'train_frac': 0.85, 'stop_frac': 0.93, 'save_every': 900, 'sanity_step': 150, 'init_scale': 4096.0, 'cal_steps': 30, 'cb': 48, 'seed': 0, 'kd_alpha': 0.0, 'kd_T': 2.0, 'dump_train': False, 'dump_ch': 6, 'smoke': 0, 'eval_docs': 1200, 'ramp_steps': 200, 'patience': 6, 'lm_hours': 3.0, 'lm_lr': 5e-05, 'lm_mb': 8, 'lm_acc': 4, 'lm_end_frac': 0.6}
+SMOKE = 0
+
+# Original cell 4
+import sys, os
+for _m in ("cj_core", "cj_peft", "arch_legal_transformer", "arch_capsuleroute"):
+    sys.modules.pop(_m, None)
+sys.path.insert(0, os.getcwd())
+import cj_core as C, cj_peft as P, arch_legal_transformer as A
+WORK = os.path.join(OUT, "_work")
+CFG["smoke"] = SMOKE
+
+def build():
+    bb = A.load_backbone(CKPT, device="cpu")
+    return bb, lambda m: P.partial_groups(bb, TOP_K, LR_TOP, LR_DECAY, list(m.head.parameters()), HEAD_LR), ([(0.0, 4), (0.12, 8), (0.3, TOP_K)], lambda k: P.set_unfrozen(bb, k))
+
+summary = C.main(NAME, A, CKPT, TOK, build, CFG, OUT, WORK)

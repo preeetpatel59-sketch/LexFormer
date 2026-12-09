@@ -1,0 +1,48 @@
+# Original cell 0
+CKPT = "/kaggle/input/datasets/patelpreeet/final-pt-lorma-legal-tranformer/legal_transformer_random_moredata_best_random_90_10.pt"
+TOK = "/kaggle/input/datasets/patelpreeet/tokenizer-transformer-lorma/tokenizer_legal_transformer_random_moredata_random_90_10.json"
+import os, glob
+def _find(path, pats):
+    if os.path.exists(path):
+        return path
+    for p in pats:
+        h = sorted(x for x in glob.glob("/kaggle/input/**/" + p, recursive=True) if "resume" not in x and "trainable" not in x and os.path.isfile(x))
+        if h:
+            return h[0]
+    return path
+CKPT = _find(CKPT, ['*legal*transformer*.pt', '*lt*.pt', '*legal*transformer*/**/*.pt', '*lt*/**/*.pt'])
+TOK = _find(TOK, ['*legal*transformer*.json', '*lt*.json', '*legal*transformer*/**/*.json', '*lt*/**/*.json', '*tok*legal*transformer*.json', '*tok*lt*.json'])
+print(CKPT)
+print(TOK)
+for _p in (CKPT, TOK):
+    if not os.path.isfile(_p):
+        print("missing:", _p)
+        print([x for x in glob.glob("/kaggle/input/**/*", recursive=True) if os.path.isfile(x)][:80])
+        raise FileNotFoundError(_p)
+OUT = "/kaggle/working"
+NAME = "p5_1_lt_lorma_opt"
+HEAD_LR = 1e-3
+PEFT_LR = 4e-4
+R = 16
+ALPHA = 32
+TOP_K = 12
+CFG = {'W': 576, 'maxch': 16, 'first': 8, 'k_lo': 4, 'k_hi': 8, 'batch_docs': 16, 'mb': 4, 'epochs': 3, 'pw_power': 0.5, 'pw_max': 30.0, 'loss': 'bce', 'tok_mask': 0.05, 'head_dropout': 0.3, 'hid': 384, 'gru': 256, 'warmup': 0.05, 'clip': 1.0, 'wd': 0.01, 'ema': 0.999, 'evals': 12, 'eval_ch': 6, 'eval_docs': 1500, 'max_hours': 11.0, 'session_hours': 11.0, 'train_frac': 0.62, 'stop_frac': 0.72, 'save_every': 900, 'sanity_step': 150, 'init_scale': 4096.0, 'cal_steps': 30, 'cb': 48, 'seed': 0, 'kd_alpha': 0.0, 'kd_T': 2.0, 'dump_train': True, 'smoke': 0, 'lp_docs': 3000, 'lp_epochs': 20, 'refit_seeds': 2, 'refit_losses': ('bce', 'asl'), 'refit_epochs': 25, 'chunk_drop': 0.2, 'ramp_steps': 150, 'patience': 5, 'max_rollbacks': 3, 'drop_tol': 0.03, 'skip_train': False}
+SMOKE = 0
+
+# Original cell 4
+import sys, os
+for _m in ("lsi_core", "lsi_peft", "arch_legal_transformer", "arch_graphprop", "arch_capsuleroute", "arch_spectramix"):
+    sys.modules.pop(_m, None)
+sys.path.insert(0, os.getcwd())
+import lsi_core as C, lsi_peft as P, arch_legal_transformer as A
+WORK = os.path.join(OUT, "_work")
+CFG["smoke"] = SMOKE
+CFG.update({'lp_docs': 0, 'refit_folds': 4, 'refit_seeds': 1, 'refit_epochs': 16, 'dump_train': True, 'continue': True, 'epochs': 1, 'lr_scale': 0.5, 'max_hours': 6.0, 'session_hours': 11.0}, init_name='p5_1_lt_lorma')
+
+def build():
+    bb = A.load_backbone(CKPT, device="cpu")
+    n = len(bb.model.blocks)
+    P.apply_lorma(bb, [x for x in bb.linear_names() if int(x.split(".")[1]) >= n - TOP_K], r=R, alpha=ALPHA)
+    return bb, lambda m: C.default_groups(m, HEAD_LR, PEFT_LR), None
+
+summary = C.main(NAME, A, CKPT, TOK, build, CFG, OUT, WORK)

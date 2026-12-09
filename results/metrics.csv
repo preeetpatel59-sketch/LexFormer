@@ -1,0 +1,10 @@
+phase,metric,score,split,interpretation,original_cell
+1,Validation perplexity,6.63,validation,Selected step 5900; greedy reranking,12
+1,BERTScore F1,0.8307,validation,Selected checkpoint,12
+2,Strict macro-F1,0.5691,hold-out,r32_ctx0 best weights; not leaderboard,14
+3,Macro-F1 (all),0.5286,dev,ep8_tau0.2_vit1; all-13-label score 0.4473,8
+4,Macro-F1,0.7127,dev,TTA and tuned threshold 0.270,4
+5,Macro-F1,0.3756,dev CV,Blend; in-sample 0.3867,4
+6,BERTScore F1,0.8552,dev,Copy-only baseline tied best; no demonstrated generation gain,2
+7,Micro-F1@7,0.448,dev,Best blend has zero model weight,15
+7,Micro-F1@7,0.4458,dev,Model weight 0.08,15

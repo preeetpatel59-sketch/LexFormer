@@ -1,0 +1,136 @@
+--- original cell 0 ---
+Writing p6_core.py
+
+--- original cell 1 ---
+Writing arch_legal_transformer.py
+
+--- original cell 2 ---
+auto-selected /kaggle/input/datasets/divyaptak/legal-t-p2-final-pt/legal_transformer_random_moredata_best_random_90_10.pt | other matches: []
+auto-selected /kaggle/input/datasets/divyaptak/tokenizer-legal-t-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json | other matches: []
+
+--- original cell 2 ---
+fields of the first record: ['id', 'document', 'summary']
+fields of the first record: ['id', 'document']
+{'train_docs': 6910, 'dev_docs': 120, 'test_docs': 100, 'doc_words_p50_p90': [3127, 7843], 'summary_words_p50_p90': [638, 1493], 'doc_sents_p50': 90, 'summary_sents_p50': 20, 'aligned_pairs': 167698, 'selector_pos_rate': 0.18522605445957857}
+
+--- original cell 2 ---
+[transformers] [1mRobertaModel LOAD REPORT[0m from: roberta-large
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+pooler.dense.weight       | MISSING    | 
+pooler.dense.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+--- original cell 2 ---
+dev BERTScore-F1 | extractive copy only | previous method (fixed sentence count, document order, first 400 words): 0.8512
+dev BERTScore-F1 | extractive copy only | oracle ceiling (sentences really aligned to the reference): 0.8849
+dev BERTScore-F1 | extractive copy only | selector v1 | mmr 0.5 | order position: 0.8492
+dev BERTScore-F1 | extractive copy only | selector cls | mmr 0.5 | order position: 0.8497
+dev BERTScore-F1 | extractive copy only | selector reg | mmr 0.5 | order position: 0.8539
+dev BERTScore-F1 | extractive copy only | selector reg | mmr 0.3 | order position: 0.8552
+dev BERTScore-F1 | extractive copy only | selector reg | mmr 0.7 | order position: 0.8527
+dev BERTScore-F1 | extractive copy only | selector reg | mmr 0.3 | order rank: 0.8543
+chosen selection: selector reg | mmr 0.3 | order position | dev copy-only 0.8552
+135680/150000 training pairs kept (targets longer than 80 tokens are dropped, not cut)
+135680 training pairs, 324 trainable tensors (13.9M) + conditioner, 16960 steps planned
+step 500/16960 train 1.948 dev-pair NLL 1.7960 | 9 min
+
+--- original cell 2 ---
+/kaggle/working/p6_core.py:272: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  v = nll(); hist.append((step, float(loss), v)); print(f"step {step}/{total} train {float(loss):.3f} dev-pair NLL {v:.4f} | {(time.time() - t0) / 60:.0f} min", flush=True)
+
+--- original cell 2 ---
+step 1000/16960 train 1.809 dev-pair NLL 1.7400 | 17 min
+step 1500/16960 train 1.868 dev-pair NLL 1.7192 | 26 min
+step 2000/16960 train 2.154 dev-pair NLL 1.6910 | 35 min
+step 2500/16960 train 2.133 dev-pair NLL 1.6959 | 44 min
+step 3000/16960 train 1.730 dev-pair NLL 1.6889 | 52 min
+step 3500/16960 train 2.016 dev-pair NLL 1.6670 | 61 min
+step 4000/16960 train 1.612 dev-pair NLL 1.6898 | 70 min
+step 4500/16960 train 1.653 dev-pair NLL 1.6697 | 78 min
+step 5000/16960 train 1.356 dev-pair NLL 1.6397 | 87 min
+step 5500/16960 train 1.722 dev-pair NLL 1.6381 | 96 min
+step 6000/16960 train 1.564 dev-pair NLL 1.6292 | 105 min
+step 6500/16960 train 1.879 dev-pair NLL 1.6286 | 113 min
+step 7000/16960 train 1.692 dev-pair NLL 1.6076 | 122 min
+step 7500/16960 train 1.667 dev-pair NLL 1.5961 | 131 min
+step 8000/16960 train 1.788 dev-pair NLL 1.5896 | 140 min
+step 8500/16960 train 1.363 dev-pair NLL 1.5906 | 148 min
+step 9000/16960 train 1.662 dev-pair NLL 1.5747 | 157 min
+step 9500/16960 train 1.663 dev-pair NLL 1.5709 | 166 min
+step 10000/16960 train 1.464 dev-pair NLL 1.5574 | 174 min
+step 10500/16960 train 1.898 dev-pair NLL 1.5730 | 183 min
+step 11000/16960 train 1.337 dev-pair NLL 1.5561 | 192 min
+step 11500/16960 train 1.356 dev-pair NLL 1.5493 | 201 min
+step 12000/16960 train 1.510 dev-pair NLL 1.5351 | 209 min
+step 12500/16960 train 1.789 dev-pair NLL 1.5333 | 218 min
+step 13000/16960 train 1.537 dev-pair NLL 1.5326 | 227 min
+step 13500/16960 train 1.541 dev-pair NLL 1.5230 | 235 min
+step 14500/16960 train 1.293 dev-pair NLL 1.5201 | 253 min
+step 15000/16960 train 1.521 dev-pair NLL 1.5184 | 262 min
+step 15500/16960 train 1.428 dev-pair NLL 1.5176 | 270 min
+step 16000/16960 train 1.703 dev-pair NLL 1.5181 | 279 min
+step 16500/16960 train 1.305 dev-pair NLL 1.5155 | 288 min
+step 16960/16960 train 1.471 dev-pair NLL 1.5163 | 296 min
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.0 | strict 0: 0.8388 | model-written share 1.00
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.0 | strict 1: 0.8549 | model-written share 0.01
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.2 | strict 0: 0.8392 | model-written share 0.99
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.2 | strict 1: 0.8550 | model-written share 0.01
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.3 | strict 0: 0.8398 | model-written share 0.95
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.3 | strict 1: 0.8550 | model-written share 0.01
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.4 | strict 0: 0.8415 | model-written share 0.86
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.4 | strict 1: 0.8551 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.5 | strict 0: 0.8434 | model-written share 0.74
+dev BERTScore-F1 | copy-bias 0.0 rep 1.2 | min overlap 0.5 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.0 | strict 0: 0.8372 | model-written share 1.00
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.0 | strict 1: 0.8543 | model-written share 0.02
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.2 | strict 0: 0.8371 | model-written share 0.99
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.2 | strict 1: 0.8543 | model-written share 0.02
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.3 | strict 0: 0.8375 | model-written share 0.98
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.3 | strict 1: 0.8544 | model-written share 0.02
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.4 | strict 0: 0.8384 | model-written share 0.90
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.4 | strict 1: 0.8549 | model-written share 0.01
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.5 | strict 0: 0.8408 | model-written share 0.77
+dev BERTScore-F1 | copy-bias 2.0 rep 1.2 | min overlap 0.5 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.0 | strict 0: 0.8355 | model-written share 0.94
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.0 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.2 | strict 0: 0.8356 | model-written share 0.94
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.2 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.3 | strict 0: 0.8358 | model-written share 0.93
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.3 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.4 | strict 0: 0.8367 | model-written share 0.88
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.4 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.5 | strict 0: 0.8394 | model-written share 0.77
+dev BERTScore-F1 | copy-bias 4.0 rep 1.2 | min overlap 0.5 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.0 | strict 0: 0.8350 | model-written share 0.93
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.0 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.2 | strict 0: 0.8351 | model-written share 0.93
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.2 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.3 | strict 0: 0.8352 | model-written share 0.92
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.3 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.4 | strict 0: 0.8367 | model-written share 0.86
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.4 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.5 | strict 0: 0.8392 | model-written share 0.77
+dev BERTScore-F1 | copy-bias 3.0 rep 1.0 | min overlap 0.5 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.0 | strict 0: 0.8527 | model-written share 0.05
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.0 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.2 | strict 0: 0.8527 | model-written share 0.05
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.2 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.4 | strict 0: 0.8541 | model-written share 0.03
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 0.5 | min overlap 0.4 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.0 | strict 0: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.0 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.2 | strict 0: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.2 | strict 1: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.4 | strict 0: 0.8552 | model-written share 0.00
+dev BERTScore-F1 | consensus of the 4 decodings + source, weight 2.0 | min overlap 0.4 | strict 1: 0.8552 | model-written share 0.00
+best dev BERTScore-F1 0.8552 | extractive copy-only with the same selection 0.8552

@@ -1,0 +1,9 @@
+{
+  "vocab_size": 12000,
+  "dim": 896,
+  "n_layers": 27,
+  "n_heads": 14,
+  "max_len": 648,
+  "dropout": 0.2,
+  "tie": true
+}

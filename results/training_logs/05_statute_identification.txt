@@ -1,0 +1,56 @@
+--- original cell 0 ---
+/kaggle/input/datasets/patelpreeet/final-pt-lorma-legal-tranformer/legal_transformer_random_moredata_best_random_90_10.pt
+/kaggle/input/datasets/patelpreeet/tokenizer-transformer-lorma/tokenizer_legal_transformer_random_moredata_random_90_10.json
+
+--- original cell 1 ---
+Writing lsi_core.py
+
+--- original cell 2 ---
+Writing lsi_peft.py
+
+--- original cell 3 ---
+Writing arch_legal_transformer.py
+
+--- original cell 4 ---
+fields of the first record: ['id', 'text', 'labels']
+fields of the first record: ['id', 'text', 'labels']
+fields of the first record: ['id', 'text']
+overlap with test: dev by id 0, dev by text 96, train by id 0, train by text 253
+removed 96 dev documents that are also test cases
+{'train': 42750, 'dev': 10085, 'test': 13019} 100 statute labels in train; dev labels not in train: 0; mean labels per train doc 3.70
+tokenised 42750 documents in 50s, mean 1903 tokens
+tokenised 10085 documents in 15s, mean 2146 tokens
+tokenised 13019 documents in 18s, mean 2075 tokens
+p5_1_lt_lorma_opt: trainable parameters 5,208,460 of 276,389,132
+continuing from /kaggle/input/datasets/patelpreeet/lorma-p5-pt/p5_1_lt_lorma_best_trainable.pt
+  starting point (loaded weights): dev macro-F1 0.3268
+
+--- original cell 4 ---
+  2.30s/step, projected training time 1h51m
+  step 222/2672 (epoch 0.08) dev macro-F1 0.3161 best 0.3268 | loss 0.2829 grad 0.55 lr x1 | prob std 0.1665 skipped 0 | ETA 1h32m
+  step 444/2672 (epoch 0.17) dev macro-F1 0.3235 best 0.3268 | loss 0.2882 grad 0.56 lr x1 | prob std 0.1625 skipped 0 | ETA 1h24m
+  step 666/2672 (epoch 0.25) dev macro-F1 0.3268 best 0.3268 | loss 0.2791 grad 0.55 lr x1 | prob std 0.1643 skipped 0 | ETA 1h15m
+  step 888/2672 (epoch 0.33) dev macro-F1 0.3261 best 0.3268 | loss 0.2823 grad 0.55 lr x1 | prob std 0.1638 skipped 0 | ETA 1h07m
+  step 1110/2672 (epoch 0.42) dev macro-F1 0.3287 best 0.3287 | loss 0.2848 grad 0.55 lr x1 | prob std 0.1648 skipped 0 | ETA 0h59m
+  step 1332/2672 (epoch 0.50) dev macro-F1 0.3353 best 0.3353 | loss 0.2856 grad 0.55 lr x1 | prob std 0.1675 skipped 0 | ETA 0h50m
+  step 1554/2672 (epoch 0.58) dev macro-F1 0.3352 best 0.3353 | loss 0.2768 grad 0.54 lr x1 | prob std 0.1662 skipped 0 | ETA 0h42m
+  step 1776/2672 (epoch 0.66) dev macro-F1 0.3358 best 0.3358 | loss 0.2736 grad 0.54 lr x1 | prob std 0.1658 skipped 0 | ETA 0h33m
+  step 1998/2672 (epoch 0.75) dev macro-F1 0.3378 best 0.3378 | loss 0.2749 grad 0.54 lr x1 | prob std 0.1673 skipped 0 | ETA 0h25m
+  step 2220/2672 (epoch 0.83) dev macro-F1 0.3348 best 0.3378 | loss 0.2698 grad 0.53 lr x1 | prob std 0.1675 skipped 0 | ETA 0h17m
+  step 2442/2672 (epoch 0.91) dev macro-F1 0.3333 best 0.3378 | loss 0.2701 grad 0.53 lr x1 | prob std 0.1687 skipped 0 | ETA 0h08m
+  step 2664/2672 (epoch 1.00) dev macro-F1 0.3336 best 0.3378 | loss 0.2726 grad 0.53 lr x1 | prob std 0.1689 skipped 0 | ETA 0h00m
+  step 2672/2672 (epoch 1.00) dev macro-F1 0.3334 best 0.3378 | loss 0.2616 grad 0.53 lr x1 | prob std 0.1689 skipped 0 | ETA 0h00m
+[ft] dev macro-F1 with one global threshold 0.3349
+  head fit (bce, seed 0): dev macro-F1 0.3660
+  head fit (asl, seed 0): dev macro-F1 0.3695
+  head fit (bce, seed 10): dev macro-F1 0.3690
+  head fit (asl, seed 10): dev macro-F1 0.3693
+  head fit (bce, seed 20): dev macro-F1 0.3576
+  head fit (asl, seed 20): dev macro-F1 0.3619
+  head fit (bce, seed 30): dev macro-F1 0.3599
+  head fit (asl, seed 30): dev macro-F1 0.3587
+[ft] dev macro-F1: cv 0.3466 | in-sample 0.3567 (P 0.330 R 0.411) micro 0.4542 subset 0.0260 | @0.5 0.3269 | global thr 0.3349 | top-1 rule False
+macro-F1 by training frequency: {'rare': 0.2602413294336755, 'mid': 0.33714495755203283, 'frequent': 0.47553685440034155}
+[refit] dev macro-F1: cv 0.3746 | in-sample 0.3885 (P 0.391 R 0.413) micro 0.4884 subset 0.0448 | @0.5 0.3708 | global thr 0.3744 | top-1 rule False
+[blend] dev macro-F1: cv 0.3756 | in-sample 0.3867 (P 0.377 R 0.421) micro 0.4866 subset 0.0348 | @0.5 0.3656 | global thr 0.3710 | top-1 rule False
+/kaggle/working/p5_1_lt_lorma_opt_ALL_outputs.zip 40.8 MB total time 3h22m

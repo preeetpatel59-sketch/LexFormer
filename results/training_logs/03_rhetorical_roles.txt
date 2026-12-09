@@ -1,0 +1,226 @@
+--- original cell 2 ---
+Writing rr_core.py
+
+--- original cell 3 ---
+Writing rr_peft.py
+
+--- original cell 4 ---
+Writing arch_legal_transformer.py
+
+--- original cell 5 ---
+device: cuda | GPUs: 2
+
+--- original cell 5 ---
+  downloaded CL_train.json -> /kaggle/working/phase3_data/Phase_3_RR/Train/CL_train.json
+
+--- original cell 5 ---
+  downloaded CL_dev.json -> /kaggle/working/phase3_data/Phase_3_RR/Train/CL_dev.json
+
+--- original cell 5 ---
+  downloaded IT_train.json -> /kaggle/working/phase3_data/Phase_3_RR/Train/IT_train.json
+
+--- original cell 5 ---
+  downloaded IT_dev.json -> /kaggle/working/phase3_data/Phase_3_RR/Train/IT_dev.json
+
+--- original cell 5 ---
+  downloaded label_vocab.json -> /kaggle/working/phase3_data/Phase_3_RR/Train/label_vocab.json
+
+--- original cell 5 ---
+  downloaded CL_test.json -> /kaggle/working/phase3_data/Phase_3_RR/Test/CL_test.json
+
+--- original cell 5 ---
+  downloaded IT_test.json -> /kaggle/working/phase3_data/Phase_3_RR/Test/IT_test.json
+labels: ['Fact', 'Issue', 'ArgumentPetitioner', 'ArgumentRespondent', 'Statute', 'Dissent', 'PrecedentReliedUpon', 'PrecedentNotReliedUpon', 'PrecedentOverruled', 'RulingByLowerCourt', 'RatioOfTheDecision', 'RulingByPresentCourt', 'None']
+train: 80 documents (40 CL / 40 IT), 16845 sentences
+dev  : 10 documents (5 CL / 5 IT), 2142 sentences
+test : 10 documents (5 CL / 5 IT), 2197 sentences
+train label counts: {'Fact': 4098, 'Issue': 107, 'ArgumentPetitioner': 1613, 'ArgumentRespondent': 1348, 'Statute': 1099, 'Dissent': 284, 'PrecedentReliedUpon': 1945, 'PrecedentNotReliedUpon': 569, 'PrecedentOverruled': 3, 'RulingByLowerCourt': 874, 'RatioOfTheDecision': 4301, 'RulingByPresentCourt': 307, 'None': 297}
+backbone parameters: 271,180,672 | usable context: 640 tokens
+tokens per training document: mean 9585 max 84245
+
+--- original cell 7 ---
+labels that are never predicted (fewer than 50 training sentences): ['PrecedentOverruled']
+
+===== rr1_lt_lorma: stage 'dev' (train -> dev), seeds [0] =====
+  seed 0: found finished run rr1_lt_lorma_dev_s0.npz -> skipped
+  dev Macro-F1 [avg   tau 0]  all 0.4973  CL 0.4279  IT 0.5014  (all 13 labels: 0.4590)
+  dev Macro-F1 [avg   tau 0 viterbi 1]  all 0.5032  CL 0.4343  IT 0.4608  (all 13 labels: 0.4258)
+  dev Macro-F1 [avg   tau 0.2]  all 0.4902  CL 0.4232  IT 0.4983  (all 13 labels: 0.4525)
+  dev Macro-F1 [avg   tau 0.2 viterbi 1]  all 0.5253  CL 0.4318  IT 0.5035  (all 13 labels: 0.4445)
+    per label (first tau, no viterbi):  Fact F1 0.68 (n=444)  Issue F1 0.59 (n=15)  ArgumentPetitioner F1 0.59 (n=400)  ArgumentRespondent F1 0.58 (n=272)  Statute F1 0.78 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.52 (n=254)  PrecedentNotReliedUpon F1 0.27 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.43 (n=102)  RatioOfTheDecision F1 0.64 (n=403)  RulingByPresentCourt F1 0.53 (n=49)  None F1 0.35 (n=33)
+    wrote rr1_lt_lorma__dev_avg__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_avg__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_avg__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_avg__tau0.2_vit1_submission.zip
+  dev Macro-F1 [best  tau 0]  all 0.5178  CL 0.4660  IT 0.4739  (all 13 labels: 0.4382)
+  dev Macro-F1 [best  tau 0 viterbi 1]  all 0.4687  CL 0.4433  IT 0.3675  (all 13 labels: 0.3966)
+  dev Macro-F1 [best  tau 0.2]  all 0.4664  CL 0.4177  IT 0.4758  (all 13 labels: 0.4305)
+  dev Macro-F1 [best  tau 0.2 viterbi 1]  all 0.5184  CL 0.4629  IT 0.4343  (all 13 labels: 0.4387)
+    per label (first tau, no viterbi):  Fact F1 0.65 (n=444)  Issue F1 0.50 (n=15)  ArgumentPetitioner F1 0.61 (n=400)  ArgumentRespondent F1 0.54 (n=272)  Statute F1 0.79 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.42 (n=254)  PrecedentNotReliedUpon F1 0.24 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.48 (n=102)  RatioOfTheDecision F1 0.63 (n=403)  RulingByPresentCourt F1 0.53 (n=49)  None F1 0.31 (n=33)
+    wrote rr1_lt_lorma__dev_best__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_best__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_best__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_best__tau0.2_vit1_submission.zip
+  dev Macro-F1 [final tau 0]  all 0.4964  CL 0.4229  IT 0.5055  (all 13 labels: 0.4582)
+  dev Macro-F1 [final tau 0 viterbi 1]  all 0.5030  CL 0.4362  IT 0.4596  (all 13 labels: 0.4256)
+  dev Macro-F1 [final tau 0.2]  all 0.4877  CL 0.4236  IT 0.4973  (all 13 labels: 0.4502)
+  dev Macro-F1 [final tau 0.2 viterbi 1]  all 0.5245  CL 0.4342  IT 0.5055  (all 13 labels: 0.4438)
+    per label (first tau, no viterbi):  Fact F1 0.68 (n=444)  Issue F1 0.58 (n=15)  ArgumentPetitioner F1 0.59 (n=400)  ArgumentRespondent F1 0.58 (n=272)  Statute F1 0.79 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.52 (n=254)  PrecedentNotReliedUpon F1 0.27 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.43 (n=102)  RatioOfTheDecision F1 0.65 (n=403)  RulingByPresentCourt F1 0.54 (n=49)  None F1 0.34 (n=33)
+    wrote rr1_lt_lorma__dev_final__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_final__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_final__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_final__tau0.2_vit1_submission.zip
+  dev Macro-F1 [ep6   tau 0]  all 0.4710  CL 0.4348  IT 0.4590  (all 13 labels: 0.4348)
+  dev Macro-F1 [ep6   tau 0 viterbi 1]  all 0.4948  CL 0.4276  IT 0.4395  (all 13 labels: 0.4187)
+  dev Macro-F1 [ep6   tau 0.2]  all 0.4660  CL 0.4076  IT 0.4508  (all 13 labels: 0.4302)
+  dev Macro-F1 [ep6   tau 0.2 viterbi 1]  all 0.5078  CL 0.4312  IT 0.4527  (all 13 labels: 0.4297)
+    per label (first tau, no viterbi):  Fact F1 0.62 (n=444)  Issue F1 0.51 (n=15)  ArgumentPetitioner F1 0.56 (n=400)  ArgumentRespondent F1 0.55 (n=272)  Statute F1 0.78 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.50 (n=254)  PrecedentNotReliedUpon F1 0.29 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.37 (n=102)  RatioOfTheDecision F1 0.64 (n=403)  RulingByPresentCourt F1 0.52 (n=49)  None F1 0.31 (n=33)
+    wrote rr1_lt_lorma__dev_ep6__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_ep6__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_ep6__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_ep6__tau0.2_vit1_submission.zip
+  dev Macro-F1 [ep7   tau 0]  all 0.4880  CL 0.4181  IT 0.4931  (all 13 labels: 0.4504)
+  dev Macro-F1 [ep7   tau 0 viterbi 1]  all 0.5034  CL 0.4327  IT 0.4633  (all 13 labels: 0.4260)
+  dev Macro-F1 [ep7   tau 0.2]  all 0.4825  CL 0.4154  IT 0.4929  (all 13 labels: 0.4454)
+  dev Macro-F1 [ep7   tau 0.2 viterbi 1]  all 0.5170  CL 0.4345  IT 0.4908  (all 13 labels: 0.4375)
+    per label (first tau, no viterbi):  Fact F1 0.67 (n=444)  Issue F1 0.59 (n=15)  ArgumentPetitioner F1 0.58 (n=400)  ArgumentRespondent F1 0.58 (n=272)  Statute F1 0.78 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.52 (n=254)  PrecedentNotReliedUpon F1 0.28 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.39 (n=102)  RatioOfTheDecision F1 0.63 (n=403)  RulingByPresentCourt F1 0.51 (n=49)  None F1 0.31 (n=33)
+    wrote rr1_lt_lorma__dev_ep7__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_ep7__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_ep7__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_ep7__tau0.2_vit1_submission.zip
+  dev Macro-F1 [ep8   tau 0]  all 0.4917  CL 0.4107  IT 0.5005  (all 13 labels: 0.4538)
+  dev Macro-F1 [ep8   tau 0 viterbi 1]  all 0.5026  CL 0.4342  IT 0.4607  (all 13 labels: 0.4253)
+  dev Macro-F1 [ep8   tau 0.2]  all 0.4873  CL 0.4153  IT 0.4959  (all 13 labels: 0.4498)
+  dev Macro-F1 [ep8   tau 0.2 viterbi 1]  all 0.5286  CL 0.4387  IT 0.5035  (all 13 labels: 0.4473)
+    per label (first tau, no viterbi):  Fact F1 0.67 (n=444)  Issue F1 0.56 (n=15)  ArgumentPetitioner F1 0.59 (n=400)  ArgumentRespondent F1 0.56 (n=272)  Statute F1 0.79 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.53 (n=254)  PrecedentNotReliedUpon F1 0.24 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.43 (n=102)  RatioOfTheDecision F1 0.65 (n=403)  RulingByPresentCourt F1 0.53 (n=49)  None F1 0.35 (n=33)
+    wrote rr1_lt_lorma__dev_ep8__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_ep8__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_ep8__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_ep8__tau0.2_vit1_submission.zip
+  dev Macro-F1 [snapens tau 0]  all 0.4915  CL 0.4076  IT 0.4998  (all 13 labels: 0.4537)
+  dev Macro-F1 [snapens tau 0 viterbi 1]  all 0.4981  CL 0.4315  IT 0.4393  (all 13 labels: 0.4215)
+  dev Macro-F1 [snapens tau 0.2]  all 0.4852  CL 0.4202  IT 0.4925  (all 13 labels: 0.4479)
+  dev Macro-F1 [snapens tau 0.2 viterbi 1]  all 0.5203  CL 0.4311  IT 0.4801  (all 13 labels: 0.4402)
+    per label (first tau, no viterbi):  Fact F1 0.67 (n=444)  Issue F1 0.54 (n=15)  ArgumentPetitioner F1 0.59 (n=400)  ArgumentRespondent F1 0.56 (n=272)  Statute F1 0.79 (n=120)  Dissent F1 0.00 (n=0)  PrecedentReliedUpon F1 0.52 (n=254)  PrecedentNotReliedUpon F1 0.28 (n=50)  PrecedentOverruled F1 0.00 (n=0)  RulingByLowerCourt F1 0.42 (n=102)  RatioOfTheDecision F1 0.64 (n=403)  RulingByPresentCourt F1 0.53 (n=49)  None F1 0.35 (n=33)
+    wrote rr1_lt_lorma__dev_snapens__tau0_submission.zip
+    wrote rr1_lt_lorma__dev_snapens__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__dev_snapens__tau0.2_submission.zip
+    wrote rr1_lt_lorma__dev_snapens__tau0.2_vit1_submission.zip
+
+===== rr1_lt_lorma: stage 'full' (train + dev, all documents), seeds [0, 1] =====
+  seed 0: found finished run rr1_lt_lorma_full_s0.npz -> skipped
+  seed 1: found finished run rr1_lt_lorma_full_s1.npz -> skipped
+    wrote rr1_lt_lorma__full_avg__tau0_submission.zip
+    wrote rr1_lt_lorma__full_avg__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_avg__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_avg__tau0.2_vit1_submission.zip
+    wrote rr1_lt_lorma__full_final__tau0_submission.zip
+    wrote rr1_lt_lorma__full_final__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_final__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_final__tau0.2_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep6__tau0_submission.zip
+    wrote rr1_lt_lorma__full_ep6__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep6__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_ep6__tau0.2_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep7__tau0_submission.zip
+    wrote rr1_lt_lorma__full_ep7__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep7__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_ep7__tau0.2_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep8__tau0_submission.zip
+    wrote rr1_lt_lorma__full_ep8__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_ep8__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_ep8__tau0.2_vit1_submission.zip
+    wrote rr1_lt_lorma__full_snapens__tau0_submission.zip
+    wrote rr1_lt_lorma__full_snapens__tau0_vit1_submission.zip
+    wrote rr1_lt_lorma__full_snapens__tau0.2_submission.zip
+    wrote rr1_lt_lorma__full_snapens__tau0.2_vit1_submission.zip
+total time 0h00m
+
+--- original cell 8 ---
+dev Macro-F1 0.5286   ep8_tau0.2_vit1  {'all': 0.5286, 'CL': 0.4387, 'IT': 0.5035}
+dev Macro-F1 0.5253   avg_tau0.2_vit1  {'all': 0.5253, 'CL': 0.4318, 'IT': 0.5035}
+dev Macro-F1 0.5245   final_tau0.2_vit1  {'all': 0.5245, 'CL': 0.4342, 'IT': 0.5055}
+dev Macro-F1 0.5203   snapens_tau0.2_vit1  {'all': 0.5203, 'CL': 0.4311, 'IT': 0.4801}
+dev Macro-F1 0.5184   best_tau0.2_vit1  {'all': 0.5184, 'CL': 0.4629, 'IT': 0.4343}
+dev Macro-F1 0.5178   best_tau0       {'all': 0.5178, 'CL': 0.466, 'IT': 0.4739}
+dev Macro-F1 0.5170   ep7_tau0.2_vit1  {'all': 0.517, 'CL': 0.4345, 'IT': 0.4908}
+dev Macro-F1 0.5078   ep6_tau0.2_vit1  {'all': 0.5078, 'CL': 0.4312, 'IT': 0.4527}
+dev Macro-F1 0.5034   ep7_tau0_vit1   {'all': 0.5034, 'CL': 0.4327, 'IT': 0.4633}
+dev Macro-F1 0.5032   avg_tau0_vit1   {'all': 0.5032, 'CL': 0.4343, 'IT': 0.4608}
+dev Macro-F1 0.5030   final_tau0_vit1  {'all': 0.503, 'CL': 0.4362, 'IT': 0.4596}
+dev Macro-F1 0.5026   ep8_tau0_vit1   {'all': 0.5026, 'CL': 0.4342, 'IT': 0.4607}
+dev Macro-F1 0.4981   snapens_tau0_vit1  {'all': 0.4981, 'CL': 0.4315, 'IT': 0.4393}
+dev Macro-F1 0.4973   avg_tau0        {'all': 0.4973, 'CL': 0.4279, 'IT': 0.5014}
+dev Macro-F1 0.4964   final_tau0      {'all': 0.4964, 'CL': 0.4229, 'IT': 0.5055}
+dev Macro-F1 0.4948   ep6_tau0_vit1   {'all': 0.4948, 'CL': 0.4276, 'IT': 0.4395}
+dev Macro-F1 0.4917   ep8_tau0        {'all': 0.4917, 'CL': 0.4107, 'IT': 0.5005}
+dev Macro-F1 0.4915   snapens_tau0    {'all': 0.4915, 'CL': 0.4076, 'IT': 0.4998}
+dev Macro-F1 0.4902   avg_tau0.2      {'all': 0.4902, 'CL': 0.4232, 'IT': 0.4983}
+dev Macro-F1 0.4880   ep7_tau0        {'all': 0.488, 'CL': 0.4181, 'IT': 0.4931}
+dev Macro-F1 0.4877   final_tau0.2    {'all': 0.4877, 'CL': 0.4236, 'IT': 0.4973}
+dev Macro-F1 0.4873   ep8_tau0.2      {'all': 0.4873, 'CL': 0.4153, 'IT': 0.4959}
+dev Macro-F1 0.4852   snapens_tau0.2  {'all': 0.4852, 'CL': 0.4202, 'IT': 0.4925}
+dev Macro-F1 0.4825   ep7_tau0.2      {'all': 0.4825, 'CL': 0.4154, 'IT': 0.4929}
+dev Macro-F1 0.4710   ep6_tau0        {'all': 0.471, 'CL': 0.4348, 'IT': 0.459}
+dev Macro-F1 0.4687   best_tau0_vit1  {'all': 0.4687, 'CL': 0.4433, 'IT': 0.3675}
+dev Macro-F1 0.4664   best_tau0.2     {'all': 0.4664, 'CL': 0.4177, 'IT': 0.4758}
+dev Macro-F1 0.4660   ep6_tau0.2      {'all': 0.466, 'CL': 0.4076, 'IT': 0.4508}
+
+Submission zips (each contains only prediction.json at the zip root):
+   rr1_lt_lorma__dev_avg__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_avg__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_avg__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_avg__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_best__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_best__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_best__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_best__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep6__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep6__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep6__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep6__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep7__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep7__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep7__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep7__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep8__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep8__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep8__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_ep8__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_final__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_final__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_final__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_final__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_snapens__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_snapens__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_snapens__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__dev_snapens__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_avg__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_avg__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_avg__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_avg__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep6__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep6__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep6__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep6__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep7__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep7__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep7__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep7__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep8__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep8__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep8__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_ep8__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_final__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_final__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_final__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_final__tau0_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_snapens__tau0.2_submission.zip 0.0 MB
+   rr1_lt_lorma__full_snapens__tau0.2_vit1_submission.zip 0.0 MB
+   rr1_lt_lorma__full_snapens__tau0_submission.zip 0.0 MB
+   rr1_lt_lorma__full_snapens__tau0_vit1_submission.zip 0.0 MB
+
+The '__full_' zips come from the model retrained on ALL documents (train + dev): these are the ones to submit. Pick the tau (and weights kind) that was best on the 'dev' rows; the dev rows themselves were produced without ever seeing the dev documents.
+
+--- original cell 9 ---
+/kaggle/working/RR1_LegalTransformer_LoRMA_ALL_outputs.zip 4.4 MB

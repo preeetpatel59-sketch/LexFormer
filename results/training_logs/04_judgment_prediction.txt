@@ -1,0 +1,116 @@
+--- original cell 0 ---
+/kaggle/input/datasets/shiva091ty/legal-transformer-final-pt-p2/legal_transformer_random_moredata_best_random_90_10.pt
+/kaggle/input/datasets/shiva091ty/transformer-tokenizer-p2/tokenizer_legal_transformer_random_moredata_random_90_10.json
+
+--- original cell 1 ---
+Writing cj_core.py
+
+--- original cell 2 ---
+Writing cj_peft.py
+
+--- original cell 3 ---
+Writing arch_legal_transformer.py
+
+--- original cell 4 ---
+fields of the first record: ['id', 'text', 'label', 'expert_1', 'expert_2', 'expert_3', 'expert_4', 'expert_5']
+fields of the first record: ['id', 'text', 'label', 'expert_1', 'expert_2', 'expert_3', 'expert_4', 'expert_5']
+fields of the first record: ['id', 'text', 'label', 'expert_1', 'expert_2', 'expert_3', 'expert_4', 'expert_5']
+overlap with test: dev by id 0, dev by text 0, train by id 0, train by text 0, train-dev text 0
+{'train': 37387, 'dev': 1988, 'test': 1517} positive share train 0.4097681012116511 dev 0.5
+tokenised 37387 documents in 103s, mean 4299 tokens
+tokenised 1988 documents in 7s, mean 4901 tokens
+tokenised 1517 documents in 6s, mean 5025 tokens
+LM adaptation: 3.0h budget, held-out end-of-document LM loss before: 4.3087
+
+--- original cell 4 ---
+/kaggle/working/cj_core.py:611: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  scaler.scale(loss / acc).backward(); run.append(float(loss))
+
+--- original cell 4 ---
+  LM step 100 loss 3.3539 lr 4.99e-05 elapsed 0h04m
+  LM step 200 loss 3.0636 lr 4.97e-05 elapsed 0h08m
+  LM step 300 loss 3.0008 lr 4.94e-05 elapsed 0h13m
+  LM step 400 loss 2.9487 lr 4.88e-05 elapsed 0h17m
+  LM step 500 loss 2.9166 lr 4.82e-05 elapsed 0h21m
+  LM step 600 loss 2.8868 lr 4.74e-05 elapsed 0h26m
+  LM step 700 loss 2.8759 lr 4.65e-05 elapsed 0h30m
+  LM step 800 loss 2.8390 lr 4.54e-05 elapsed 0h35m
+  LM step 900 loss 2.8511 lr 4.43e-05 elapsed 0h39m
+  LM step 1000 loss 2.8279 lr 4.30e-05 elapsed 0h43m
+  LM step 1100 loss 2.8195 lr 4.16e-05 elapsed 0h48m
+  LM step 1200 loss 2.8082 lr 4.01e-05 elapsed 0h52m
+  LM step 1300 loss 2.7887 lr 3.86e-05 elapsed 0h57m
+  LM step 1400 loss 2.7858 lr 3.69e-05 elapsed 1h01m
+  LM step 1500 loss 2.7844 lr 3.52e-05 elapsed 1h06m
+  LM step 1600 loss 2.7568 lr 3.34e-05 elapsed 1h10m
+  LM step 1700 loss 2.7681 lr 3.15e-05 elapsed 1h14m
+  LM step 1800 loss 2.7541 lr 2.97e-05 elapsed 1h19m
+  LM step 1900 loss 2.7523 lr 2.78e-05 elapsed 1h23m
+  LM step 2000 loss 2.7311 lr 2.59e-05 elapsed 1h28m
+  LM step 2100 loss 2.7327 lr 2.39e-05 elapsed 1h32m
+  LM step 2200 loss 2.7243 lr 2.20e-05 elapsed 1h36m
+  LM step 2300 loss 2.7310 lr 2.01e-05 elapsed 1h41m
+  LM step 2400 loss 2.7261 lr 1.82e-05 elapsed 1h45m
+  LM step 2500 loss 2.7057 lr 1.64e-05 elapsed 1h50m
+  LM step 2600 loss 2.7100 lr 1.46e-05 elapsed 1h54m
+  LM step 2700 loss 2.6948 lr 1.29e-05 elapsed 1h58m
+  LM step 2800 loss 2.7136 lr 1.13e-05 elapsed 2h03m
+  LM step 2900 loss 2.7012 lr 9.69e-06 elapsed 2h07m
+  LM step 3000 loss 2.6887 lr 8.22e-06 elapsed 2h12m
+  LM step 3100 loss 2.6798 lr 6.85e-06 elapsed 2h16m
+  LM step 3200 loss 2.6794 lr 5.58e-06 elapsed 2h20m
+  LM step 3300 loss 2.7018 lr 4.43e-06 elapsed 2h25m
+  LM step 3400 loss 2.6876 lr 3.40e-06 elapsed 2h29m
+  LM step 3500 loss 2.6848 lr 2.50e-06 elapsed 2h34m
+  LM step 3600 loss 2.6919 lr 2.50e-06 elapsed 2h38m
+  LM step 3700 loss 2.6893 lr 2.50e-06 elapsed 2h43m
+  LM step 3800 loss 2.6955 lr 2.50e-06 elapsed 2h47m
+  LM step 3900 loss 2.6886 lr 2.50e-06 elapsed 2h51m
+  LM step 4000 loss 2.6765 lr 2.50e-06 elapsed 2h56m
+LM adaptation done in 4084 steps; held-out end-of-document LM loss after: 3.3675
+p4_9_lt_lmadapt_partial: trainable parameters 117,476,194 of 272,909,794
+train docs 37387 (positive 15320, negative 22067), class weights [0.9203937649726868, 1.1046277284622192]
+
+--- original cell 4 ---
+  unfrozen top 4 blocks at step 0
+  time budget: 1.99s/step -> total steps reduced to 11040
+  step 552/11040 (epoch 0.24) dev macro-F1 tuned 0.5940 @0.5 0.5570 best 0.5940 | train loss 0.6536 grad norm 1.73 lr x1 | prob std 0.189 skipped 0 scale 4096 | ETA 5h45m
+  step 1104/11040 (epoch 0.47) dev macro-F1 tuned 0.6016 @0.5 0.5619 best 0.6016 | train loss 0.6088 grad norm 2.29 lr x1 | prob std 0.238 skipped 0 scale 4096 | ETA 5h26m
+  unfrozen top 8 blocks at step 1325
+  time budget: 2.27s/step -> total steps reduced to 9865
+  step 1479/9865 (epoch 0.63) dev macro-F1 tuned 0.6107 @0.5 0.5856 best 0.6107 | train loss 0.5856 grad norm 2.81 lr x1 | prob std 0.255 skipped 0 scale 4096 | ETA 4h39m
+  step 1972/9865 (epoch 0.84) dev macro-F1 tuned 0.6458 @0.5 0.5826 best 0.6458 | train loss 0.6062 grad norm 2.94 lr x1 | prob std 0.225 skipped 0 scale 4096 | ETA 4h33m
+
+--- original cell 4 ---
+  step 2465/9865 (epoch 1.05) dev macro-F1 tuned 0.6415 @0.5 0.5806 best 0.6458 | train loss 0.6126 grad norm 3.69 lr x1 | prob std 0.244 skipped 0 scale 8192 | ETA 4h22m
+  step 2958/9865 (epoch 1.27) dev macro-F1 tuned 0.6391 @0.5 0.5585 best 0.6458 | train loss 0.6087 grad norm 4.00 lr x1 | prob std 0.253 skipped 0 scale 8192 | ETA 4h07m
+  unfrozen top 12 blocks at step 2960
+  time budget: 2.59s/step -> total steps reduced to 8924
+  step 3122/8924 (epoch 1.34) dev macro-F1 tuned 0.6463 @0.5 0.5794 best 0.6463 | train loss 0.5864 grad norm 4.83 lr x1 | prob std 0.254 skipped 0 scale 8192 | ETA 3h30m
+  step 3568/8924 (epoch 1.53) dev macro-F1 tuned 0.6616 @0.5 0.5899 best 0.6616 | train loss 0.6168 grad norm 4.75 lr x1 | prob std 0.269 skipped 0 scale 8192 | ETA 3h19m
+  step 4014/8924 (epoch 1.72) dev macro-F1 tuned 0.6266 @0.5 0.5825 best 0.6616 | train loss 0.6141 grad norm 4.65 lr x1 | prob std 0.279 skipped 0 scale 16384 | ETA 3h06m
+  step 4460/8924 (epoch 1.91) dev macro-F1 tuned 0.6336 @0.5 0.6039 best 0.6616 | train loss 0.5892 grad norm 4.79 lr x1 | prob std 0.274 skipped 0 scale 16384 | ETA 2h52m
+
+--- original cell 4 ---
+  step 4906/8924 (epoch 2.10) dev macro-F1 tuned 0.6478 @0.5 0.5534 best 0.6616 | train loss 0.5977 grad norm 5.21 lr x1 | prob std 0.269 skipped 0 scale 16384 | ETA 2h37m
+  step 5352/8924 (epoch 2.29) dev macro-F1 tuned 0.6609 @0.5 0.5908 best 0.6616 | train loss 0.5993 grad norm 4.56 lr x1 | prob std 0.261 skipped 0 scale 16384 | ETA 2h21m
+  step 5798/8924 (epoch 2.48) dev macro-F1 tuned 0.6651 @0.5 0.5838 best 0.6651 | train loss 0.5812 grad norm 4.26 lr x1 | prob std 0.255 skipped 0 scale 16384 | ETA 2h04m
+  step 6244/8924 (epoch 2.67) dev macro-F1 tuned 0.6637 @0.5 0.5907 best 0.6651 | train loss 0.5467 grad norm 4.58 lr x1 | prob std 0.260 skipped 0 scale 32768 | ETA 1h47m
+  step 6690/8924 (epoch 2.86) dev macro-F1 tuned 0.6864 @0.5 0.6052 best 0.6864 | train loss 0.5521 grad norm 4.85 lr x1 | prob std 0.263 skipped 0 scale 32768 | ETA 1h30m
+
+--- original cell 4 ---
+  step 7136/8924 (epoch 3.05) dev macro-F1 tuned 0.6891 @0.5 0.6149 best 0.6891 | train loss 0.5445 grad norm 4.61 lr x1 | prob std 0.260 skipped 0 scale 32768 | ETA 1h12m
+  step 7582/8924 (epoch 3.24) dev macro-F1 tuned 0.6976 @0.5 0.6203 best 0.6976 | train loss 0.5314 grad norm 4.93 lr x1 | prob std 0.268 skipped 0 scale 32768 | ETA 0h54m
+  step 8028/8924 (epoch 3.44) dev macro-F1 tuned 0.6948 @0.5 0.6218 best 0.6976 | train loss 0.5248 grad norm 4.79 lr x1 | prob std 0.273 skipped 0 scale 65536 | ETA 0h36m
+  step 8474/8924 (epoch 3.63) dev macro-F1 tuned 0.6990 @0.5 0.6268 best 0.6990 | train loss 0.5239 grad norm 4.59 lr x1 | prob std 0.275 skipped 0 scale 65536 | ETA 0h18m
+  step 8920/8924 (epoch 3.82) dev macro-F1 tuned 0.6993 @0.5 0.6210 best 0.6993 | train loss 0.5268 grad norm 4.51 lr x1 | prob std 0.274 skipped 1 scale 32768 | ETA 0h00m
+  step 8924/8924 (epoch 3.82) dev macro-F1 tuned 0.6993 @0.5 0.6210 best 0.6993 | train loss 0.4990 grad norm 3.55 lr x1 | prob std 0.274 skipped 1 scale 32768 | ETA 0h00m
+[best] chosen mode tta: dev macro-F1 tuned 0.7127 @0.5 0.6254
+   section ablation (tuned macro-F1): all 0.709  last1 0.673  last2 0.691  last4 0.708  last8 0.710  first1 0.560  first2 0.582  first4 0.637  middle 0.644  no_last 0.636  no_last2 0.600  tta 0.713
+[last] chosen mode tta: dev macro-F1 tuned 0.7127 @0.5 0.6254
+   section ablation (tuned macro-F1): all 0.709  last1 0.673  last2 0.683  last4 0.707  last8 0.710  first1 0.561  first2 0.576  first4 0.637  middle 0.644  no_last 0.636  no_last2 0.601  tta 0.713
+[best] threshold 0.270 dev macro-F1 0.7127 (P 0.719 R 0.714) | at 0.5: 0.6254
+[last] threshold 0.270 dev macro-F1 0.7127 (P 0.719 R 0.714) | at 0.5: 0.6254
+[avg] threshold 0.270 dev macro-F1 0.7127 (P 0.719 R 0.714) | at 0.5: 0.6254
+/kaggle/working/p4_9_lt_lmadapt_partial_ALL_outputs.zip 872.5 MB total time 10h15m
